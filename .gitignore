@@ -2,19 +2,30 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.venv*/
+venv/
 
 # Model weights and training outputs (store these on Kaggle, not in git)
 result/
 outputs/
 checkpoints/
+/runs/
+wandb/
 *.bin
 *.safetensors
 *.pt
+*.pth
+*.ckpt
 
-# Unpacked data (keep only the compressed copies in data/)
+# Unpacked data, wherever unpack.sh puts it (keep only the compressed copies in data/)
 data/*.txt
 data/*.csv
 data/*.tar
+wiki1m_for_simcse.txt
+nli_for_simcse.csv
+senteval.tar
+**/SentEval/data/downstream/*/
 
 # Secrets
 .env
+kaggle.json
