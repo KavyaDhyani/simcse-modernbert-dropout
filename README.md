@@ -10,14 +10,32 @@ The full plan is in [`proposal/SimCSE_Capstone_Proposal.pdf`](proposal/SimCSE_Ca
 
 Kavya Dhyani · Aadi Gupta · Navjeet Singh · Yash Solanki
 
-## What is in this repo
+## Repo layout
 
-| Path | What |
-| --- | --- |
-| `proposal/` | Proposal PDF and the script that builds it |
-| `data/` | The paper's training and test data, gzip-compressed, with checksums and an unpack script |
+Folders and files are named by what they do. Only `data/` and `proposal/` exist so far; the rest are added during the project.
 
-Code, environment recipes, results and the write-up are added during the project.
+```
+simcse-modernbert-dropout/
+├── README.md
+├── data/              the paper's training and test data, compressed, with checksums and unpack.sh
+├── proposal/          the proposal PDF and its source
+├── simcse_orig/       the authors' 2021 code at a pinned commit, plus the dropout flags
+├── simcse_port/       the same code on current libraries, with ModernBERT
+├── env/               environment recipes for both codebases
+├── scripts/           training scripts (train_orig.sh, train_port.sh)
+├── eval/              evaluation, result validation, tables, alignment-uniformity, plots
+├── notebooks/         Kaggle notebooks, named by task
+├── results/
+│   ├── README.md      the result-file format
+│   ├── runs/          one JSON file per run
+│   ├── analysis/      alignment and uniformity outputs
+│   └── RESULTS.md     generated tables (never edited by hand)
+├── figures/           generated plots
+├── docs/              working notes by topic
+└── report/
+    ├── sections/      one file per report section
+    └── report.md      the assembled report
+```
 
 ## Getting the data
 
