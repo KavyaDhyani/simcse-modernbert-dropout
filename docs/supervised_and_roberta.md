@@ -6,10 +6,10 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 
 | Piece | State |
 | --- | --- |
-| Batch-512 memory test (`notebooks/memory_test.ipynb`, part 1) | pending |
-| 100 training steps at batch 512 in the original environment (part 2) | pending |
+| Batch-512 memory test (`notebooks/memory_test.ipynb`, part 1) | done |
+| 100 training steps at batch 512 in the original environment (part 2) | done |
 | Batch-512 memory recipe | pending |
-| Report skeleton, section stubs, references | in progress |
+| Report skeleton, section stubs, references | done |
 | Supervised BERT-base, seeds 42, 43, 44 | not started |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | Supervised RoBERTa-base, seeds 42, 43, 44 | not started |
@@ -44,7 +44,52 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
 
 ## Numbers
 
-Pending: the memory test and the training check.
+### Memory test, Kaggle's normal environment
+
+One Tesla T4, torch 2.11.0, transformers 5.20.2, 32 tokens, fp16. A "16 GB" T4 has 14.56 GB that programs can use (1 GB = 2^30 bytes here), and "fits" means fits in that. "One pass" is one forward and one backward. "Training" is three full steps with the AdamW optimizer, which stores two extra numbers per weight. Batch 256 is one GPU's share when two GPUs split the 512. Copying gradients between two GPUs takes some more memory, which this test does not include.
+
+| Model | Mode | Batch on the GPU | Checkpointing | One pass, peak GB | Training, peak GB | Fits | Seconds per step |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bert-base-uncased | unsup | 512 | no | out of memory | out of memory | no |  |
+| bert-base-uncased | unsup | 512 | yes | 6.17 | 6.18 | yes | 1.77 |
+| bert-base-uncased | unsup | 256 | no | 11.58 | 11.58 | yes | 0.83 |
+| bert-base-uncased | unsup | 256 | yes | 5.56 | 6.38 | yes | 1.01 |
+| bert-base-uncased | sup | 512 | no | out of memory | out of memory | no |  |
+| bert-base-uncased | sup | 512 | yes | 8.31 | 8.31 | yes | 2.82 |
+| bert-base-uncased | sup | 256 | no | out of memory | out of memory | no |  |
+| bert-base-uncased | sup | 256 | yes | 7.38 | 8.20 | yes | 1.62 |
+| roberta-base | unsup | 512 | no | out of memory | out of memory | no |  |
+| roberta-base | unsup | 512 | yes | 6.24 | 7.17 | yes | 1.89 |
+| roberta-base | unsup | 256 | no | 11.64 | 12.58 | yes | 0.83 |
+| roberta-base | unsup | 256 | yes | 5.62 | 6.55 | yes | 1.05 |
+| roberta-base | sup | 512 | no | out of memory | out of memory | no |  |
+| roberta-base | sup | 512 | yes | 8.37 | 9.30 | yes | 2.99 |
+| roberta-base | sup | 256 | no | out of memory | out of memory | no |  |
+| roberta-base | sup | 256 | yes | 7.44 | 8.37 | yes | 1.69 |
+| roberta-large | unsup | 512 | no | out of memory | out of memory | no |  |
+| roberta-large | unsup | 512 | yes | 10.51 | 13.16 | yes | 5.95 |
+| roberta-large | unsup | 256 | no | out of memory | out of memory | no |  |
+| roberta-large | unsup | 256 | yes | 8.93 | 11.58 | yes | 3.30 |
+| roberta-large | sup | 512 | no | out of memory | out of memory | no |  |
+| roberta-large | sup | 512 | yes | out of memory | out of memory | no |  |
+| roberta-large | sup | 256 | no | out of memory | out of memory | no |  |
+| roberta-large | sup | 256 | yes | 11.73 | out of memory | one pass only |  |
+
+- **Without checkpointing, 512 on one T4 never fits,** for any of the three models.
+- **With checkpointing, 512 on one T4 fits,** except for supervised RoBERTa-large.
+- **Supervised RoBERTa-large is the tight one.** Even at 256 per GPU with checkpointing, one pass fits (11.73 GB) but a full training step runs out of memory.
+
+### 100 training steps in the original environment
+
+`scripts/train_orig.sh bert-base sup 42 --max_steps 100` on Kaggle T4s, Python 3.8, torch 1.7.1, transformers 4.2.1, code at commit `6292cf0`. These are checks, not results.
+
+| Setup | 100 steps done | Peak GB per GPU | Seconds per step | Time for 100 steps | Similarity table | Loss, first and last 10 steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Two GPUs, 256 each | no, out of memory in step 1 | | | | | |
+| Two GPUs, 256 each, checkpointing | yes | 4.66 | 6.18 | 10.2 min | 512 x 1024 | 2.97, 1.00 |
+| One GPU, 512, checkpointing | yes | 6.87 | 10.54 | 17.6 min | 512 x 1024 | 3.02, 1.05 |
+
+The similarity table is 512 x 1024 on each GPU: every sentence is compared with all 512 candidate matches and all 512 hard negatives. So splitting the batch over two GPUs keeps all the negatives.
 
 ## Shared outputs
 
