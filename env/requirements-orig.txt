@@ -1,4 +1,4 @@
-# Exact versions for the authors' original code (Python 3.9 only).
+# Exact versions for the authors' original code (Python 3.8).
 # Chosen by us: torch, transformers, tokenizers, numpy, scipy, datasets, pandas, scikit-learn, pyarrow, prettytable, setuptools.
 # The rest are their dependencies as of 2022-04-01, so nothing newer than the code can slip in.
 aiohttp==3.8.1

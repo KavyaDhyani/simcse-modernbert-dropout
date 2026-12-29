@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Python 3.9 environment for simcse_orig/ and download the pretrained models.
+# Build the Python 3.8 environment for simcse_orig/ and download the pretrained models.
 #
 # Usage: bash env/setup_orig.sh [model ...]        (default: bert-base)
 #   models: bert-base, roberta-base, roberta-large
@@ -13,9 +13,10 @@ VENV="${VENV:-/kaggle/temp/venv-orig}"
 MODELS_DIR="${MODELS_DIR:-/kaggle/temp/models}"
 [ $# -gt 0 ] || set -- bert-base
 
-# 1. A separate Python 3.9: Kaggle's own Python is too new for torch 1.7.1 and tokenizers 0.9.4.
+# 1. A separate Python 3.8: Kaggle's own Python is too new for torch 1.7.1 and tokenizers 0.9.4.
+#    Not 3.9: there torch 1.7.1 can crash when Python exits after training (pytorch issue 50014).
 python3 -m pip install -q uv
-[ -x "$VENV/bin/python" ] || python3 -m uv venv -q --python 3.9 "$VENV"
+[ -x "$VENV/bin/python" ] || python3 -m uv venv -q --python 3.8 "$VENV"
 python3 -m uv pip install -q --python "$VENV/bin/python" --only-binary :all: -r "$HERE/requirements-orig.txt"
 
 # 2. Models are downloaded with Kaggle's current huggingface_hub, at fixed revisions, and then loaded

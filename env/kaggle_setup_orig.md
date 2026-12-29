@@ -1,6 +1,6 @@
-# Environment for the original code (Kaggle, Python 3.9)
+# Environment for the original code (Kaggle, Python 3.8)
 
-The authors wrote SimCSE for transformers 4.2.1 and PyTorch 1.7.1. Those releases have no builds for the Python that Kaggle runs today, so `simcse_orig/` gets its own Python 3.9 next to it. Kaggle's own packages are not touched.
+The authors wrote SimCSE for transformers 4.2.1 and PyTorch 1.7.1. Those releases have no builds for the Python that Kaggle runs today, so `simcse_orig/` gets its own Python 3.8 next to it. Kaggle's own packages are not touched.
 
 ## Steps
 
@@ -17,7 +17,7 @@ bash scripts/train_orig.sh bert-base unsup 42    # one full training run
 ## What `setup_orig.sh` does
 
 1. Installs `uv`, a fast package installer that can also fetch a standalone Python.
-2. Creates a Python 3.9 environment in `/kaggle/temp/venv-orig` and installs the exact versions in `requirements-orig.txt`.
+2. Creates a Python 3.8 environment in `/kaggle/temp/venv-orig` and installs the exact versions in `requirements-orig.txt`.
 3. Downloads the pretrained models at fixed revisions into `/kaggle/temp/models/`.
 4. Prints the versions and the GPUs PyTorch can see.
 
@@ -25,7 +25,7 @@ bash scripts/train_orig.sh bert-base unsup 42    # one full training run
 
 | Choice | Reason |
 | --- | --- |
-| Python 3.9 | The newest Python that torch 1.7.1 and tokenizers 0.9.4 have builds for |
+| Python 3.8 | torch 1.7.1 and tokenizers 0.9.4 have no builds after Python 3.9, and on 3.9 torch 1.7.1 can crash when Python exits after training ([pytorch issue 50014](https://github.com/pytorch/pytorch/issues/50014)) |
 | torch 1.7.1 from PyPI | This build uses CUDA 10.2, which supports the T4. A P100 also works; newer GPUs do not |
 | scipy 1.5.4, numpy 1.19.5 | The authors' `setup.py` asks for scipy below 1.6 and numpy below 1.20 |
 | Every other package capped at 2022-04-01 | Stops a newer, incompatible release from slipping in |
