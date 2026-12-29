@@ -8,7 +8,7 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | --- | --- |
 | Batch-512 memory test (`notebooks/memory_test.ipynb`, part 1) | done |
 | 100 training steps at batch 512 in the original environment (part 2) | done |
-| Batch-512 memory recipe | pending |
+| Batch-512 memory recipe | done: two GPUs, 256 each, with gradient checkpointing |
 | Report skeleton, section stubs, references | done |
 | Supervised BERT-base, seeds 42, 43, 44 | not started |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
@@ -39,6 +39,14 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
 
 ## Decisions
 
+- **Batch-512 recipe: two GPUs with 256 each (DDP), plus gradient checkpointing.** It is the setting for every batch-512 run in this lane:
+
+  ```bash
+  bash scripts/train_orig.sh <model> <mode> <seed> --nproc 2 --grad_checkpointing
+  ```
+
+  DDP alone runs out of memory. One GPU with checkpointing also fits, but each step takes 1.7 times as long, and Kaggle counts a two-GPU session's hours once, so two GPUs also use less of the quota. In the result file: `per_device_batch` 256, `num_gpus` 2, `grad_checkpointing` true.
+- **RoBERTa needs a short check first.** Only BERT-base was tested in the original environment. RoBERTa-base needs about as much memory in the memory test, so it should fit. RoBERTa-large must pass a 20-step check before its go or no-go.
 - **RoBERTa-large rule.** Go only if all base runs are done at the end of Day 8 and at least 15 GPU-hours are left. Otherwise no-go.
 - **RoBERTa-base seeds.** Any seed not finished by the end of Day 8 is dropped, and the row says how many runs it has.
 
@@ -97,4 +105,6 @@ The similarity table is 512 x 1024 on each GPU: every sentence is compared with 
 
 ## Problems
 
-None yet.
+- **Checkpointed steps are slow in the original environment.** A step takes 6.18 s, against 1.62 s for the same batch per GPU in the memory test with current libraries. A likely reason: PyTorch 1.7.1 recomputes the checkpointed layers in full precision instead of fp16. Its `torch/utils/checkpoint.py` does not switch fp16 back on for the recomputation; version 1.8.0 does. The gradients are still correct, only slower to compute. How much of the gap this explains has not been measured.
+- **Time per supervised BERT-base run, projected:** 1,617 steps at 6.18 s is 2.8 h, and 12 evaluations at 113.5 s (measured in `docs/original_code.md`) add 0.4 h, so about 3.2 h per seed and 9.5 h for three. The six RoBERTa-base runs come on top, so the week's 30 GPU-hours will be tight unless the steps get faster.
+- **A warning that is harmless here.** After training, the log says "None of the inputs have requires_grad=True. Gradients will be None". It comes from the final evaluation, which needs no gradients. If it ever shows up before "Training completed", the encoder is not learning and the run is invalid.
