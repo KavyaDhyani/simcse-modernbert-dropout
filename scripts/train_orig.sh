@@ -9,6 +9,8 @@
 #   --dropout_p P          set the dropout rate (passed to train.py)
 #   --same_dropout_mask    use one dropout mask for both copies (passed to train.py)
 #   --nproc 2              train on 2 GPUs with DDP; the total batch size stays the same
+#   --grad_checkpointing   save GPU memory by recomputing activations in the backward pass (slower, same loss);
+#                          batch 512 needs it on T4s
 #   --tag NAME             add __NAME to the output folder, for short tests that are not results
 #   --no_fp16              full precision (needed on a CPU)
 #   anything else          passed to train.py unchanged, for example --max_steps 200
@@ -20,7 +22,7 @@
 # Writes $RUNS_DIR/<run_id>/ and prints the run_id on the last line.
 set -euo pipefail
 
-usage() { sed -n '4,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '4,22p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 [ $# -ge 3 ] || usage
 MODEL=$1; MODE=$2; SEED=$3; shift 3
 
@@ -29,7 +31,7 @@ PYTHON="${PYTHON:-/kaggle/temp/venv-orig/bin/python}"
 MODELS_DIR="${MODELS_DIR:-/kaggle/temp/models}"
 RUNS_DIR="${RUNS_DIR:-/kaggle/working/runs}"
 
-DROPOUT=0.1; SAME_MASK=0; NPROC=1; TAG=""; FP16=1; EXTRA=()
+DROPOUT=0.1; SAME_MASK=0; NPROC=1; TAG=""; FP16=1; CHECKPOINTING=0; EXTRA=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dropout_p)         DROPOUT=$2; EXTRA+=(--dropout_p "$2"); shift 2 ;;
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
     --nproc)             NPROC=$2; shift 2 ;;
     --tag)               TAG=$2; shift 2 ;;
     --no_fp16)           FP16=0; shift ;;
+    --grad_checkpointing) CHECKPOINTING=1; shift ;;
     *)                   EXTRA+=("$1"); shift ;;
   esac
 done
@@ -73,6 +76,13 @@ else
   LAUNCH=("$PYTHON")
 fi
 [ $FP16 = 1 ] && MODE_ARGS+=(--fp16)
+if [ $CHECKPOINTING = 1 ]; then
+  # transformers 4.2.1 reads this switch from the model's config, so train.py gets a copy with it turned on.
+  CONFIG_DIR="$(mktemp -d)/$MODEL"; mkdir -p "$CONFIG_DIR"
+  python3 -c 'import json, sys; c = json.load(open(sys.argv[1])); c["gradient_checkpointing"] = True; json.dump(c, open(sys.argv[2], "w"), indent=2)' \
+    "$MODELS_DIR/$MODEL/config.json" "$CONFIG_DIR/config.json"
+  MODE_ARGS+=(--config_name "$CONFIG_DIR")
+fi
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" TOKENIZERS_PARALLELISM=true
 
 cat > "$OUT/run_info.json" <<JSON
@@ -81,7 +91,7 @@ cat > "$OUT/run_info.json" <<JSON
  "git_commit": "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)", "extra_args": "${EXTRA[*]-}",
  "hparams": {"batch_size": $BATCH, "per_device_batch": $PER_DEVICE, "num_gpus": $NPROC, "lr": $LR,
   "epochs": $EPOCHS, "max_len": 32, "temp": 0.05, "pooler_type": "cls", "mlp_only_train": $MLP_ONLY,
-  "fp16": $([ $FP16 = 1 ] && echo true || echo false), "grad_checkpointing": false}}
+  "fp16": $([ $FP16 = 1 ] && echo true || echo false), "grad_checkpointing": $([ $CHECKPOINTING = 1 ] && echo true || echo false)}}
 JSON
 
 echo "run: $RUN_ID | batch $BATCH = $NPROC x $PER_DEVICE | lr $LR | epochs $EPOCHS | extra: ${EXTRA[*]-}"
