@@ -1,0 +1,30 @@
+{
+  "run_id": "roberta-base_unsup_p0.1_released_seedNA",
+  "stage": 1,
+  "model": "roberta-base",
+  "hf_model": "princeton-nlp/unsup-simcse-roberta-base",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "released",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 83.91,
+  "test": {
+    "STS12": 70.15,
+    "STS13": 81.77,
+    "STS14": 73.24,
+    "STS15": 81.35,
+    "STS16": 80.65,
+    "STSBenchmark": 80.22,
+    "SICKRelatedness": 68.56,
+    "avg7": 76.56,
+    "avg6_no_stsb": 75.95
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: princeton-nlp/unsup-simcse-roberta-base",
+  "notes": ""
+}
