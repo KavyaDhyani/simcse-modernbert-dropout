@@ -10,7 +10,8 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | 100 training steps at batch 512 in the original environment (part 2) | done |
 | Batch-512 memory recipe | done: two GPUs, 256 each, with gradient checkpointing |
 | Report skeleton, section stubs, references | done |
-| Supervised BERT-base, seeds 42, 43, 44 | not started |
+| 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
+| Supervised BERT-base, seeds 42, 43, 44 | waiting for the GPU quota, which resets on 2 January |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | Supervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
@@ -46,6 +47,8 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
   ```
 
   DDP alone runs out of memory. One GPU with checkpointing also fits, but each step takes 1.7 times as long, and Kaggle counts a two-GPU session's hours once, so two GPUs also use less of the quota. In the result file: `per_device_batch` 256, `num_gpus` 2, `grad_checkpointing` true.
+- **The recipe is agreed and fixed.** Every later batch-512 run uses it, so the results stay comparable.
+- **Kaggle runs take the code from the attached private dataset** *SimCSE capstone code*, at commit `2d31285`, not from GitHub. Its `scripts/`, `env/` and `simcse_orig/` are the same as on `main`.
 - **RoBERTa needs a short check first.** Only BERT-base was tested in the original environment. RoBERTa-base needs about as much memory in the memory test, so it should fit. RoBERTa-large must pass a 20-step check before its go or no-go.
 - **RoBERTa-large rule.** Go only if all base runs are done at the end of Day 8 and at least 15 GPU-hours are left. Otherwise no-go.
 - **RoBERTa-base seeds.** Any seed not finished by the end of Day 8 is dropped, and the row says how many runs it has.
@@ -54,38 +57,43 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
 
 ### Memory test, Kaggle's normal environment
 
-One Tesla T4, torch 2.11.0, transformers 5.20.2, 32 tokens, fp16. A "16 GB" T4 has 14.56 GB that programs can use (1 GB = 2^30 bytes here), and "fits" means fits in that. "One pass" is one forward and one backward. "Training" is three full steps with the AdamW optimizer, which stores two extra numbers per weight. Batch 256 is one GPU's share when two GPUs split the 512. Copying gradients between two GPUs takes some more memory, which this test does not include.
+Run on 2026-12-30 at 19:31 UTC, on one of the two GPUs of a Kaggle *GPU T4 x2* session. `nvidia-smi` in that session: `Tesla T4, 15360 MiB, driver 580.178.04`, twice. torch 2.11.0, transformers 5.20.2, 32 tokens, fp16.
+
+A "16 GB" T4 has 14.56 GB that programs can use (1 GB = 2^30 bytes here), and "fits" means that full training steps fit in that. "One pass" is one forward and one backward. "Training" is three full steps with the AdamW optimizer, which stores two extra numbers per weight. Batch 256 is one GPU's share when two GPUs split the 512. Copying gradients between two GPUs takes some more memory, which this test does not include.
 
 | Model | Mode | Batch on the GPU | Checkpointing | One pass, peak GB | Training, peak GB | Fits | Seconds per step |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | bert-base-uncased | unsup | 512 | no | out of memory | out of memory | no |  |
-| bert-base-uncased | unsup | 512 | yes | 6.17 | 6.18 | yes | 1.77 |
-| bert-base-uncased | unsup | 256 | no | 11.58 | 11.58 | yes | 0.83 |
-| bert-base-uncased | unsup | 256 | yes | 5.56 | 6.38 | yes | 1.01 |
+| bert-base-uncased | unsup | 512 | yes | 6.17 | 7.00 | yes | 1.84 |
+| bert-base-uncased | unsup | 256 | no | 11.58 | 12.41 | yes | 0.80 |
+| bert-base-uncased | unsup | 256 | yes | 5.56 | 6.38 | yes | 1.03 |
 | bert-base-uncased | sup | 512 | no | out of memory | out of memory | no |  |
-| bert-base-uncased | sup | 512 | yes | 8.31 | 8.31 | yes | 2.82 |
+| bert-base-uncased | sup | 512 | yes | 8.31 | 9.13 | yes | 2.91 |
 | bert-base-uncased | sup | 256 | no | out of memory | out of memory | no |  |
-| bert-base-uncased | sup | 256 | yes | 7.38 | 8.20 | yes | 1.62 |
+| bert-base-uncased | sup | 256 | yes | 7.38 | 8.20 | yes | 1.67 |
 | roberta-base | unsup | 512 | no | out of memory | out of memory | no |  |
-| roberta-base | unsup | 512 | yes | 6.24 | 7.17 | yes | 1.89 |
+| roberta-base | unsup | 512 | yes | 6.24 | 7.17 | yes | 1.90 |
 | roberta-base | unsup | 256 | no | 11.64 | 12.58 | yes | 0.83 |
-| roberta-base | unsup | 256 | yes | 5.62 | 6.55 | yes | 1.05 |
+| roberta-base | unsup | 256 | yes | 5.62 | 6.55 | yes | 1.07 |
 | roberta-base | sup | 512 | no | out of memory | out of memory | no |  |
-| roberta-base | sup | 512 | yes | 8.37 | 9.30 | yes | 2.99 |
+| roberta-base | sup | 512 | yes | 8.37 | 9.30 | yes | 3.08 |
 | roberta-base | sup | 256 | no | out of memory | out of memory | no |  |
-| roberta-base | sup | 256 | yes | 7.44 | 8.37 | yes | 1.69 |
+| roberta-base | sup | 256 | yes | 7.44 | 8.37 | yes | 1.75 |
 | roberta-large | unsup | 512 | no | out of memory | out of memory | no |  |
-| roberta-large | unsup | 512 | yes | 10.51 | 13.16 | yes | 5.95 |
+| roberta-large | unsup | 512 | yes | 10.51 | out of memory | one pass only |  |
 | roberta-large | unsup | 256 | no | out of memory | out of memory | no |  |
-| roberta-large | unsup | 256 | yes | 8.93 | 11.58 | yes | 3.30 |
+| roberta-large | unsup | 256 | yes | 8.93 | 11.58 | yes | 3.25 |
 | roberta-large | sup | 512 | no | out of memory | out of memory | no |  |
 | roberta-large | sup | 512 | yes | out of memory | out of memory | no |  |
 | roberta-large | sup | 256 | no | out of memory | out of memory | no |  |
 | roberta-large | sup | 256 | yes | 11.73 | out of memory | one pass only |  |
 
 - **Without checkpointing, 512 on one T4 never fits,** for any of the three models.
-- **With checkpointing, 512 on one T4 fits,** except for supervised RoBERTa-large.
-- **Supervised RoBERTa-large is the tight one.** Even at 256 per GPU with checkpointing, one pass fits (11.73 GB) but a full training step runs out of memory.
+- **With checkpointing, 512 on one T4 fits for the base models.**
+- **RoBERTa-large does not train safely at 512 on one T4.** Supervised, not even one pass fits. Unsupervised, one pass fits, but this run ran out of memory in a full step. Two earlier runs of the same case just fitted, at 13.16 GB, so there is no margin.
+- **Supervised RoBERTa-large is tight on two GPUs as well.** At 256 per GPU with checkpointing, one pass fits (11.73 GB) but a full training step runs out of memory.
+
+The test ran three times on T4s. All one-pass peaks were identical each time. In the first two runs some training peaks were too low, by the size of the optimizer's memory: the fp16 scaler had skipped every update, so the optimizer never stored anything. The notebook now prevents this, and the table is from the corrected run.
 
 ### 100 training steps in the original environment
 
@@ -105,6 +113,6 @@ The similarity table is 512 x 1024 on each GPU: every sentence is compared with 
 
 ## Problems
 
-- **Checkpointed steps are slow in the original environment.** A step takes 6.18 s, against 1.62 s for the same batch per GPU in the memory test with current libraries. A likely reason: PyTorch 1.7.1 recomputes the checkpointed layers in full precision instead of fp16. Its `torch/utils/checkpoint.py` does not switch fp16 back on for the recomputation; version 1.8.0 does. The gradients are still correct, only slower to compute. How much of the gap this explains has not been measured.
-- **Time per supervised BERT-base run, projected:** 1,617 steps at 6.18 s is 2.8 h, and 12 evaluations at 113.5 s (measured in `docs/original_code.md`) add 0.4 h, so about 3.2 h per seed and 9.5 h for three. The six RoBERTa-base runs come on top, so the week's 30 GPU-hours will be tight unless the steps get faster.
+- **Checkpointed steps are slow in the original environment.** A step takes 6.18 s, against 1.67 s for the same batch per GPU in the memory test with current libraries. A likely reason: PyTorch 1.7.1 recomputes the checkpointed layers in full precision instead of fp16. Its `torch/utils/checkpoint.py` does not switch fp16 back on for the recomputation; version 1.8.0 does. The gradients are still correct, only slower to compute. How much of the gap this explains has not been measured.
+- **Time per supervised BERT-base run, projected:** 1,617 steps at 6.18 s take 2.8 h. From the rehearsal, each of the 13 evaluations takes about 70 s (0.3 h in total), and the authors' transfer tasks after training about 10 minutes. With setup and scoring that is about 3.3 h per seed and 10 h for three. The six RoBERTa-base runs come on top, so the week's 30 GPU-hours will be tight.
 - **A warning that is harmless here.** After training, the log says "None of the inputs have requires_grad=True. Gradients will be None". It comes from the final evaluation, which needs no gradients. If it ever shows up before "Training completed", the encoder is not learning and the run is invalid.
