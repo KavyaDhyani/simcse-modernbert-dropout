@@ -11,7 +11,7 @@ Running the authors' 2021 SimCSE code unchanged, in the old library versions it 
 | `scripts/train_orig.sh` | done |
 | `notebooks/train_orig.ipynb` | done |
 | Timing and smoke checkpoint | done |
-| Batch 512 on two GPUs | does not fit unchanged; needs the batch-512 memory recipe |
+| Batch 512 on two GPUs | works with `--grad_checkpointing`; out of memory without it |
 
 ## Decisions
 
@@ -46,11 +46,11 @@ Time for one full unsupervised BERT-base run on one T4, projected from those run
 | Part | Time |
 | --- | --- |
 | 15,625 training steps at 3.38 steps per second | 1.3 h |
-| 125 evaluations with saving, 113.5 s each | 3.9 h |
+| 126 evaluations with saving, about 76 s each | 2.6 h |
 | The authors' 7 classification tasks after training | about 0.2 h |
-| **Total** | **about 5.4 h** |
+| **Total** | **about 4.1 h** |
 
-Most of the time is evaluation. Each one encodes the train, dev and test splits of STS-B and SICK-R, 18,555 sentence pairs, but only the 2,000 dev pairs are used to choose the best checkpoint.
+The authors' trainer repeats the last evaluation when training ends, which is why there are 126 and not 125. Most of the time is evaluation. Each one encodes the train, dev and test splits of STS-B and SICK-R, 18,555 sentence pairs, but only the 2,000 dev pairs are used to choose the best checkpoint.
 
 ## Shared outputs
 
@@ -59,4 +59,5 @@ Most of the time is evaluation. Each one encodes the train, dev and test splits 
 ## Problems
 
 - **Python crashed after training had finished.** On Python 3.9 every short test run saved its results and then ended with a segmentation fault: PyTorch 1.7.1's gradient thread is still closing while Python shuts down ([pytorch issue 50014](https://github.com/pytorch/pytorch/issues/50014)). With the same packages, 16 of 16 short CPU runs crashed on Python 3.9 and 0 of 16 on Python 3.8, with the same training losses. The environment therefore uses Python 3.8.
-- **Batch 512 runs out of memory on two T4s.** `train_orig.sh bert-base sup 42 --nproc 2` starts correctly (512 = 2 x 256) but fails in the first step, in the similarity line of `cl_forward` (`models.py`, line 194). The encoder had already filled 12.9 of 14.6 GB. PyTorch 1.7.1's cosine similarity then compares all 512 x 512 pairs at 768 numbers each, which needs another 768 MB at once. The optimizer has not even stored its own values yet at that point. Batch-512 runs therefore need the memory recipe first; lowering the batch size would change the experiment.
+- **Batch 512 runs out of memory on two T4s.** `train_orig.sh bert-base sup 42 --nproc 2` starts correctly (512 = 2 x 256) but fails in the first step, in the similarity line of `cl_forward` (`models.py`, line 194). The encoder had already filled 12.9 of 14.6 GB. PyTorch 1.7.1's cosine similarity then compares all 512 x 512 pairs at 768 numbers each, which needs another 768 MB at once. The optimizer has not even stored its own values yet at that point. Lowering the batch size would change the experiment, so `train_orig.sh` has the option `--grad_checkpointing` instead. With it, 20 supervised steps at 2 x 256 ran at 7.0 GB per GPU and about 5.1 s per step. That projects to about 2.7 h for a full supervised BERT-base run (1,617 steps) on two T4s.
+- **Gradient checkpointing gives the same gradients, but not the same first steps under fp16.** In full precision, one batch gave identical gradients with and without it, so the dropout masks are recomputed correctly, and 20 training steps gave identical losses. Under fp16 the losses differ from step 2 on. PyTorch 1.7.1 recomputes the checkpointed layers in full precision (`torch/utils/checkpoint.py` does not restore autocast until 1.8), so gradients do not overflow. Without checkpointing they overflow at the starting loss scale, and the trainer skips the first few updates until the scale has dropped. In a full run this is a handful of steps out of more than a thousand. Use the same setting for every run in a comparison, and record it in `grad_checkpointing`.
