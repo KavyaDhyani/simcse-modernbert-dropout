@@ -1,0 +1,30 @@
+{
+  "run_id": "roberta-large_sup_p0.1_released_seedNA",
+  "stage": 1,
+  "model": "roberta-large",
+  "hf_model": "princeton-nlp/sup-simcse-roberta-large",
+  "mode": "sup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "released",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 88.22,
+  "test": {
+    "STS12": 77.46,
+    "STS13": 87.27,
+    "STS14": 82.36,
+    "STS15": 86.66,
+    "STS16": 83.93,
+    "STSBenchmark": 86.7,
+    "SICKRelatedness": 81.95,
+    "avg7": 83.76,
+    "avg6_no_stsb": 83.27
+  },
+  "eval_pooler": "cls",
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: princeton-nlp/sup-simcse-roberta-large",
+  "notes": ""
+}

@@ -1,0 +1,54 @@
+{
+  "run_id": "bert-base_untrained_pNA_none_seedNA",
+  "stage": 1,
+  "model": "bert-base",
+  "hf_model": "google-bert/bert-base-uncased",
+  "mode": "untrained",
+  "dropout": null,
+  "same_mask": false,
+  "code": "none",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 63.71,
+  "test": {
+    "STS12": 39.7,
+    "STS13": 59.37,
+    "STS14": 49.67,
+    "STS15": 66.03,
+    "STS16": 66.19,
+    "STSBenchmark": 53.88,
+    "SICKRelatedness": 62.06,
+    "avg7": 56.7,
+    "avg6_no_stsb": 57.17
+  },
+  "eval_pooler": "avg_static_last",
+  "extra_poolers": {
+    "avg_first_last": {
+      "STS12": 45.09,
+      "STS13": 64.3,
+      "STS14": 54.56,
+      "STS15": 70.52,
+      "STS16": 67.87,
+      "STSBenchmark": 59.05,
+      "SICKRelatedness": 63.75,
+      "avg7": 60.73,
+      "avg6_no_stsb": 61.02
+    },
+    "cls_before_pooler": {
+      "STS12": 21.53,
+      "STS13": 32.11,
+      "STS14": 21.28,
+      "STS15": 37.89,
+      "STS16": 44.24,
+      "STSBenchmark": 20.29,
+      "SICKRelatedness": 42.42,
+      "avg7": 31.39,
+      "avg6_no_stsb": 33.24
+    }
+  },
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: google-bert/bert-base-uncased",
+  "notes": ""
+}
