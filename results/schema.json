@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One result file: results/runs/<run_id>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "stage", "model", "hf_model", "mode", "dropout", "same_mask", "code", "git_commit", "seed",
+               "hparams", "stsb_dev_best", "test", "eval_pooler", "gpu", "train_hours", "checkpoint_location", "notes"],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^(bert-base|roberta-base|roberta-large|modernbert-base|bert-large)_(unsup|sup|untrained)_(p0\\.0|p0\\.01|p0\\.05|p0\\.1|p0\\.15|p0\\.2|p0\\.5|samemask0\\.1|pNA)_(orig|port|released|none)_(seed42|seed43|seed44|seedNA)$"
+    },
+    "stage": {"type": "integer", "minimum": 1, "maximum": 5},
+    "model": {"type": "string", "enum": ["bert-base", "roberta-base", "roberta-large", "modernbert-base", "bert-large"]},
+    "hf_model": {"type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$"},
+    "mode": {"type": "string", "enum": ["unsup", "sup", "untrained"]},
+    "dropout": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "same_mask": {"type": "boolean"},
+    "code": {"type": "string", "enum": ["orig", "port", "released", "none"]},
+    "git_commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "seed": {"type": ["integer", "null"], "enum": [42, 43, 44, null]},
+    "hparams": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["batch_size", "per_device_batch", "num_gpus", "lr", "epochs", "max_len", "temp", "pooler_type",
+                   "mlp_only_train", "fp16", "grad_checkpointing"],
+      "properties": {
+        "batch_size": {"type": "integer", "minimum": 1},
+        "per_device_batch": {"type": "integer", "minimum": 1},
+        "num_gpus": {"type": "integer", "minimum": 1},
+        "lr": {"type": "number", "minimum": 0},
+        "epochs": {"type": "number", "minimum": 0},
+        "max_len": {"type": "integer", "minimum": 1},
+        "temp": {"type": "number", "minimum": 0},
+        "pooler_type": {"type": "string"},
+        "mlp_only_train": {"type": "boolean"},
+        "fp16": {"type": "boolean"},
+        "grad_checkpointing": {"type": "boolean"}
+      }
+    },
+    "stsb_dev_best": {"type": ["number", "null"], "minimum": -100, "maximum": 100},
+    "test": {"$ref": "#/$defs/scores"},
+    "eval_pooler": {"$ref": "#/$defs/pooler"},
+    "extra_poolers": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/pooler"},
+      "additionalProperties": {"$ref": "#/$defs/scores"}
+    },
+    "gpu": {"type": ["string", "null"]},
+    "train_hours": {"type": ["number", "null"], "minimum": 0},
+    "checkpoint_location": {"type": "string"},
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "pooler": {"type": "string", "enum": ["cls", "cls_before_pooler", "avg", "avg_top2", "avg_first_last", "avg_static_last"]},
+    "score": {"type": "number", "minimum": -100, "maximum": 100},
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["STS12", "STS13", "STS14", "STS15", "STS16", "STSBenchmark", "SICKRelatedness", "avg7", "avg6_no_stsb"],
+      "properties": {
+        "STS12": {"$ref": "#/$defs/score"},
+        "STS13": {"$ref": "#/$defs/score"},
+        "STS14": {"$ref": "#/$defs/score"},
+        "STS15": {"$ref": "#/$defs/score"},
+        "STS16": {"$ref": "#/$defs/score"},
+        "STSBenchmark": {"$ref": "#/$defs/score"},
+        "SICKRelatedness": {"$ref": "#/$defs/score"},
+        "avg7": {"$ref": "#/$defs/score"},
+        "avg6_no_stsb": {"$ref": "#/$defs/score"}
+      }
+    }
+  }
+}

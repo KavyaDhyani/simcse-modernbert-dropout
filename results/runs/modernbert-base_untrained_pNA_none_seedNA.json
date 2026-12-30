@@ -1,0 +1,54 @@
+{
+  "run_id": "modernbert-base_untrained_pNA_none_seedNA",
+  "stage": 1,
+  "model": "modernbert-base",
+  "hf_model": "answerdotai/ModernBERT-base",
+  "mode": "untrained",
+  "dropout": null,
+  "same_mask": false,
+  "code": "none",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 64.3,
+  "test": {
+    "STS12": 40.35,
+    "STS13": 50.89,
+    "STS14": 45.0,
+    "STS15": 60.36,
+    "STS16": 47.69,
+    "STSBenchmark": 46.31,
+    "SICKRelatedness": 58.21,
+    "avg7": 49.83,
+    "avg6_no_stsb": 50.42
+  },
+  "eval_pooler": "avg_static_last",
+  "extra_poolers": {
+    "avg_first_last": {
+      "STS12": 42.24,
+      "STS13": 49.66,
+      "STS14": 45.26,
+      "STS15": 62.96,
+      "STS16": 49.93,
+      "STSBenchmark": 48.43,
+      "SICKRelatedness": 59.29,
+      "avg7": 51.11,
+      "avg6_no_stsb": 51.56
+    },
+    "cls_before_pooler": {
+      "STS12": 18.87,
+      "STS13": 20.74,
+      "STS14": 11.73,
+      "STS15": 28.26,
+      "STS16": 27.55,
+      "STSBenchmark": 12.08,
+      "SICKRelatedness": 30.45,
+      "avg7": 21.38,
+      "avg6_no_stsb": 22.93
+    }
+  },
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: answerdotai/ModernBERT-base",
+  "notes": ""
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "roberta-base_sup_p0.1_released_seedNA",
+  "stage": 1,
+  "model": "roberta-base",
+  "hf_model": "princeton-nlp/sup-simcse-roberta-base",
+  "mode": "sup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "released",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 87.38,
+  "test": {
+    "STS12": 76.53,
+    "STS13": 85.2,
+    "STS14": 80.95,
+    "STS15": 86.03,
+    "STS16": 82.56,
+    "STSBenchmark": 85.83,
+    "SICKRelatedness": 80.5,
+    "avg7": 82.51,
+    "avg6_no_stsb": 81.96
+  },
+  "eval_pooler": "cls",
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: princeton-nlp/sup-simcse-roberta-base",
+  "notes": ""
+}

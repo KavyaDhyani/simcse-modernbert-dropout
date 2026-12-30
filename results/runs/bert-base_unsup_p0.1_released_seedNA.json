@@ -1,0 +1,30 @@
+{
+  "run_id": "bert-base_unsup_p0.1_released_seedNA",
+  "stage": 1,
+  "model": "bert-base",
+  "hf_model": "princeton-nlp/unsup-simcse-bert-base-uncased",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "released",
+  "git_commit": "e3c9bd05b28238566c509201281702345f8fcd75",
+  "seed": null,
+  "hparams": null,
+  "stsb_dev_best": 82.45,
+  "test": {
+    "STS12": 68.4,
+    "STS13": 82.41,
+    "STS14": 74.38,
+    "STS15": 80.91,
+    "STS16": 78.56,
+    "STSBenchmark": 76.85,
+    "SICKRelatedness": 72.23,
+    "avg7": 76.25,
+    "avg6_no_stsb": 76.15
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": null,
+  "train_hours": null,
+  "checkpoint_location": "Hugging Face: princeton-nlp/unsup-simcse-bert-base-uncased",
+  "notes": ""
+}
