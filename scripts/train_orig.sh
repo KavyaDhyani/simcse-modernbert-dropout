@@ -9,7 +9,7 @@
 #   --dropout_p P          set the dropout rate (passed to train.py)
 #   --same_dropout_mask    use one dropout mask for both copies (passed to train.py)
 #   --nproc 2              train on 2 GPUs with DDP; the total batch size stays the same
-#   --grad_checkpointing   save GPU memory by recomputing activations in the backward pass (slower, same loss);
+#   --grad_checkpointing   save GPU memory by recomputing activations in the backward pass (slower, same gradients);
 #                          batch 512 needs it on T4s
 #   --tag NAME             add __NAME to the output folder, for short tests that are not results
 #   --no_fp16              full precision (needed on a CPU)
