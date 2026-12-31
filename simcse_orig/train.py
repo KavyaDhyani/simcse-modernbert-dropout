@@ -123,6 +123,20 @@ class ModelArguments:
         }
     )
 
+    # Our additions for the dropout experiments (see CHANGES.md)
+    dropout_p: Optional[float] = field(
+        default=None,
+        metadata={
+            "help": "Dropout rate for the hidden states and the attention weights. If not given, the model's config is unchanged."
+        }
+    )
+    same_dropout_mask: bool = field(
+        default=False,
+        metadata={
+            "help": "Use the same dropout mask for both copies of a sentence: encode it once and use that output twice."
+        }
+    )
+
 
 @dataclass
 class DataTrainingArguments:
@@ -330,6 +344,11 @@ def main():
     else:
         config = CONFIG_MAPPING[model_args.model_type]()
         logger.warning("You are instantiating a new config instance from scratch.")
+
+    # Dropout layers read their rate from the config when they are created, so this must come before the model is built.
+    if model_args.dropout_p is not None:
+        config.hidden_dropout_prob = model_args.dropout_p
+        config.attention_probs_dropout_prob = model_args.dropout_p
 
     tokenizer_kwargs = {
         "cache_dir": model_args.cache_dir,

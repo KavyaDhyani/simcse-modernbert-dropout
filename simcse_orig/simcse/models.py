@@ -116,6 +116,16 @@ def cl_forward(cls,
     # 2: pair instance; 3: pair instance with a hard negative
     num_sent = input_ids.size(1)
 
+    # --same_dropout_mask: keep one copy of each sentence, so it is encoded once with one dropout mask
+    same_mask = cls.model_args.same_dropout_mask
+    if same_mask:
+        if num_sent != 2 or mlm_input_ids is not None or not torch.equal(input_ids[:, 0], input_ids[:, 1]):
+            raise ValueError("--same_dropout_mask needs two identical copies of each sentence and no MLM objective")
+        input_ids, attention_mask = input_ids[:, 0], attention_mask[:, 0]
+        if token_type_ids is not None:
+            token_type_ids = token_type_ids[:, 0]
+        num_sent = 1
+
     mlm_outputs = None
     # Flatten input for encoding
     input_ids = input_ids.view((-1, input_ids.size(-1))) # (bs * num_sent, len)
@@ -161,7 +171,7 @@ def cl_forward(cls,
         pooler_output = cls.mlp(pooler_output)
 
     # Separate representation
-    z1, z2 = pooler_output[:,0], pooler_output[:,1]
+    z1, z2 = pooler_output[:,0], pooler_output[:,0 if same_mask else 1]
 
     # Hard negative
     if num_sent == 3:
