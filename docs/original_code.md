@@ -1,6 +1,6 @@
 # Original code: working notes
 
-Running the authors' 2021 SimCSE code unchanged, in the old library versions it was written for.
+Running the authors' 2021 SimCSE code in the old library versions it was written for, with two options added for the dropout experiments.
 
 ## Status
 
@@ -12,12 +12,18 @@ Running the authors' 2021 SimCSE code unchanged, in the old library versions it 
 | `notebooks/train_orig.ipynb` | done |
 | Timing and smoke checkpoint | done |
 | Batch 512 on two GPUs | works with `--grad_checkpointing`; out of memory without it |
+| Dropout options, `--dropout_p` and `--same_dropout_mask` | done |
+| Unsupervised BERT-base, seeds 42, 43, 44 | running |
+| Dropout curve, seed 42: 0.0, 0.01, 0.05 | running |
+| Dropout curve, seed 42: 0.15, 0.2, 0.5, same mask | not started |
 
 ## Decisions
 
-- **The authors' code is unchanged.** It is their repository at commit `102d450`; `simcse_orig/CHANGES.md` lists the files left out.
+- **The authors' code does what it always did unless a dropout option is given.** It is their repository at commit `102d450`. `simcse_orig/CHANGES.md` lists the files left out, the two added options and how they were checked.
 - **Evaluation every 125 steps.** The paper's appendix says 250, but the authors' published scripts use 125, and we follow the scripts.
 - **One process sees one GPU.** On a two-GPU machine the Hugging Face Trainer would otherwise turn batch 64 into 128 without an error. `--nproc 2` starts one process per GPU and splits the batch instead.
+- **The authors' full evaluation is kept,** although most of a run's time goes into it (see the table below).
+- **Two runs side by side, one per GPU.** Kaggle counts a two-GPU session's hours once, so this halves the GPU hours. Each run has its own copy of the code and data folders and sees one GPU, so the experiment is the same as a run on its own.
 - **Seeds 42, 43 and 44.** The authors' scripts set no seed, so they use the Trainer's default, 42.
 - **Scoring works on a copy of the checkpoint,** because the authors' converter overwrites the files it is given.
 
@@ -51,6 +57,8 @@ Time for one full unsupervised BERT-base run on one T4, projected from those run
 | **Total** | **about 4.1 h** |
 
 The authors' trainer repeats the last evaluation when training ends, which is why there are 126 and not 125. Most of the time is evaluation. Each one encodes the train, dev and test splits of STS-B and SICK-R, 18,555 sentence pairs, but only the 2,000 dev pairs are used to choose the best checkpoint.
+
+Two runs side by side do not slow each other down. With 250 steps and 3 evaluations each, they took 292 s and 272 s. The single-run numbers above predict about 302 s.
 
 ## Shared outputs
 
