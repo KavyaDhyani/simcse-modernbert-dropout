@@ -11,7 +11,7 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | Batch-512 memory recipe | done: two GPUs, 256 each, with gradient checkpointing |
 | Report skeleton, section stubs, references | done |
 | 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
-| Supervised BERT-base, seeds 42, 43, 44 | 42 and 43 done (averages 81.64 and 81.56); 44 running |
+| Supervised BERT-base, seeds 42, 43, 44 | done: averages 81.64, 81.56 and 81.62, mean 81.61; reproduced |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | Supervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
@@ -115,11 +115,11 @@ Spearman x 100 on the STS test sets, pooler `cls`, two Tesla T4s, code at commit
 | --- | --- | --- | --- | --- |
 | 42 | 86.28 | 81.64 | +0.07 | 3.02 |
 | 43 | 86.28 | 81.56 | -0.01 | 3.02 |
-| 44 | running | | | |
+| 44 | 86.33 | 81.62 | +0.05 | 3.24 |
 
-Mean of the two finished seeds: 81.60. That is within 1.0 point of the paper, but the row counts as reproduced only once all three seeds are in. The two equal development scores are a rounding coincidence (86.282 and 86.278).
+Mean of the three seeds: 81.61, standard deviation 0.04. The paper reports 81.57, so the difference is +0.04 and the row counts as reproduced (the limit is 1.0 point). The equal development scores of seeds 42 and 43 are a rounding coincidence (86.282 and 86.278).
 
-**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Still to run: supervised BERT-base seed 44 and the six RoBERTa-base runs.
+**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to run: the six RoBERTa-base runs.
 
 ## Shared outputs
 
@@ -128,5 +128,5 @@ Mean of the two finished seeds: 81.60. That is within 1.0 point of the paper, bu
 ## Problems
 
 - **Checkpointed steps are slow in the original environment.** A step takes 6.18 s, against 1.67 s for the same batch per GPU in the memory test with current libraries. A likely reason: PyTorch 1.7.1 recomputes the checkpointed layers in full precision instead of fp16. Its `torch/utils/checkpoint.py` does not switch fp16 back on for the recomputation; version 1.8.0 does. The gradients are still correct, only slower to compute. How much of the gap this explains has not been measured.
-- **Time per supervised BERT-base run, projected:** 1,617 steps at 6.18 s take 2.8 h. From the rehearsal, each of the 13 evaluations takes about 70 s (0.3 h in total), and the authors' transfer tasks after training about 10 minutes. With setup and scoring that is about 3.3 h per seed and 10 h for three. The six RoBERTa-base runs come on top, so the week's 30 GPU-hours will be tight.
+- **Time per supervised BERT-base run, measured:** 3.02, 3.02 and 3.24 training hours, 9.27 in total, close to the 3.3 h per seed projected from the 100-step check and the rehearsal. The six RoBERTa-base runs come on top, so the GPU quota will be tight.
 - **A warning that is harmless during evaluation.** The log says "None of the inputs have requires_grad=True. Gradients will be None" when the model is scored on the development set, from step 125 on. Scoring needs no gradients. In the finished runs it never appears in the first 124 training steps, and the loss keeps falling. If it ever shows up before the first evaluation, the encoder is not learning and the run is invalid.
