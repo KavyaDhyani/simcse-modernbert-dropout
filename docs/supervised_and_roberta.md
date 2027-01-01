@@ -12,8 +12,8 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | Report skeleton, section stubs, references | done |
 | 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
 | Supervised BERT-base, seeds 42, 43, 44 | done: averages 81.64, 81.56 and 81.62, mean 81.61; reproduced |
-| Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
-| Supervised RoBERTa-base, seeds 42, 43, 44 | not started |
+| Unsupervised RoBERTa-base, seeds 42, 43, 44 | 42: running; 43: 76.22; 44: running |
+| Supervised RoBERTa-base, seeds 42, 43, 44 | 42: not started; 43: not started; 44: not started |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
 
 ## The runs
@@ -49,7 +49,7 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
   DDP alone runs out of memory. One GPU with checkpointing also fits, but each step takes 1.7 times as long, and Kaggle counts a two-GPU session's hours once, so two GPUs also use less of the quota. In the result file: `per_device_batch` 256, `num_gpus` 2, `grad_checkpointing` true.
 - **The recipe is agreed and fixed.** Every later batch-512 run uses it, so the results stay comparable.
 - **Kaggle runs take the code from the attached private dataset** *SimCSE capstone code*, at commit `2d31285`, not from GitHub. Its `scripts/`, `env/` and `simcse_orig/` are the same as on `main`.
-- **RoBERTa needs a short check first.** Only BERT-base was tested in the original environment. RoBERTa-base needs about as much memory in the memory test, so it should fit. RoBERTa-large must pass a 20-step check before its go or no-go.
+- **RoBERTa needs a short check first.** RoBERTa-base passed a 20-step check in the original environment in both modes. RoBERTa-large must pass a 20-step check before its go or no-go.
 - **RoBERTa-large rule.** Go only if all base runs are done at the end of Day 8 and at least 15 GPU-hours are left. Otherwise no-go.
 - **RoBERTa-base seeds.** Any seed not finished by the end of Day 8 is dropped, and the row says how many runs it has.
 
@@ -119,7 +119,23 @@ Spearman x 100 on the STS test sets, pooler `cls`, two Tesla T4s, code at commit
 
 Mean of the three seeds: 81.61, standard deviation 0.04. The paper reports 81.57, so the difference is +0.04 and the row counts as reproduced (the limit is 1.0 point). The equal development scores of seeds 42 and 43 are a rounding coincidence (86.282 and 86.278).
 
-**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to run: the six RoBERTa-base runs.
+### RoBERTa-base results
+
+Same setup as the BERT-base runs: batch 512 as 2 x 256 with gradient checkpointing, code at commit `2d31285`. Unsupervised models are scored with `cls_before_pooler`, supervised ones with `cls`. The paper's averages are 76.57 and 82.52.
+
+| Mode | Seed | STS-B dev | Average of 7 test sets | Difference from the paper | Training hours |
+| --- | --- | --- | --- | --- | --- |
+| Unsupervised | 42 | running | | | |
+| Unsupervised | 43 | 83.69 | 76.22 | -0.35 | 2.41 |
+| Unsupervised | 44 | running | | | |
+| Supervised | 42 | not started | | | |
+| Supervised | 43 | not started | | | |
+| Supervised | 44 | not started | | | |
+
+- Unsupervised: 1 of 3 seeds finished, so there is no verdict on this row yet.
+- A 20-step check of both modes in the original environment passed first: no memory errors, 4.60 s per step unsupervised and 6.07 s supervised.
+
+**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to finish: 5 of the six RoBERTa-base runs.
 
 ## Shared outputs
 
