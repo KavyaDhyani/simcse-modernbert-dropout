@@ -14,6 +14,7 @@ Running the authors' 2021 SimCSE code in the old library versions it was written
 | Batch 512 on two GPUs | works with `--grad_checkpointing`; out of memory without it |
 | Dropout options, `--dropout_p` and `--same_dropout_mask` | done |
 | Unsupervised BERT-base, seeds 42, 43, 44 | done: mean 74.49, **1.76 below the paper, outside our 1.0-point limit** |
+| The same model with the port, seeds 42, 43, 44 | done: mean 76.20, 0.05 below the paper |
 | Dropout curve, seed 42, all eight settings | done: same shape as the paper's curve |
 
 ## Decisions
@@ -82,11 +83,30 @@ What we ruled out:
 - **Scoring:** the same scoring gives exactly 76.25 for the authors' released model.
 - **Checkpoint choice:** in every run the saved model is the one with the best dev score.
 
-The most likely reason is the seed together with the hardware. This is an explanation, not something we have tested:
+Two explanations are left. We have not tested either on its own:
 
-- The authors used one seed, the library's default 42, and say that seeds, hardware and evaluation steps change the result ([SimCSE issue 63](https://github.com/princeton-nlp/SimCSE/issues/63)). Their README adds that they used RTX 3090 GPUs with CUDA 11 and that other devices may give slightly different scores.
-- A separate reimplementation trained this model with 50 seeds: mean 75.11, lowest 73.16, highest 76.70 ([simple-simcse](https://github.com/hppRC/simple-simcse)). Our three scores are inside that range.
-- Another paper reran it with 5 seeds: 75.74 with a standard deviation of 0.90 ([arXiv 2209.09433](https://arxiv.org/abs/2209.09433)).
+- **Chance.** The authors used one seed, the library's default 42, and say that seeds, hardware and evaluation steps change the result ([SimCSE issue 63](https://github.com/princeton-nlp/SimCSE/issues/63)). Their README adds that they used RTX 3090 GPUs with CUDA 11 and that other devices may give slightly different scores.
+  A separate reimplementation trained this model with 50 seeds: mean 75.11, lowest 73.16, highest 76.70 ([simple-simcse](https://github.com/hppRC/simple-simcse)). Our three scores are inside that range.
+  Another paper reran it with 5 seeds: 75.74 with a standard deviation of 0.90 ([arXiv 2209.09433](https://arxiv.org/abs/2209.09433)).
+- **Something in the old library versions, or in how they run on a T4.** With current libraries the same training reaches the paper's average on the same kind of GPU (next section). So the T4 by itself is not the reason. The old environment is not wrong in general either: it reproduces supervised BERT-base (81.61 against 81.57, `docs/supervised_and_roberta.md`).
+
+### The same model trained with the port
+
+`simcse_port/` trains the same model with the same settings, but with current libraries, also on one T4 per run. The same seed number does not give the same run in the two codebases, because the sentence order and the dropout noise differ. So compare the means, not seed with seed.
+
+| | Seed 42 | Seed 43 | Seed 44 | Mean | Standard deviation | Mean minus paper |
+| --- | --- | --- | --- | --- | --- | --- |
+| Test average, original code | 74.86 | 73.78 | 74.82 | 74.49 | 0.61 | -1.76 |
+| Test average, port | 76.50 | 75.76 | 76.33 | **76.20** | 0.39 | -0.05 |
+| STS-B dev, original code | 82.00 | 81.05 | 81.39 | 81.48 | 0.48 | -1.02 |
+| STS-B dev, port | 82.84 | 81.38 | 83.86 | 82.69 | 1.25 | +0.19 |
+
+- **The port scores 1.71 points higher on the test average, and the difference is probably real.** Every port run is above every run of the original code. With only three runs each it is not precise: the 95% interval is 0.5 to 3.0 points (Welch's t-test, p = 0.02).
+- **Seeds 43 and 44 are a fair check.** We ran them because seed 42 had scored high, and decided beforehand to report the mean whatever it turned out to be. On their own they are still 1.56 points above the original code.
+- **We have not found the cause.** The differences we know of are listed in `simcse_port/CHANGES.md`, and none of them should matter this much.
+- **The reproduction row stays the original code's: not reproduced.** The port is our own update of that code, so it is reported next to that row and does not replace it.
+- **ModernBERT must be compared with BERT-base trained with the port.** Comparing it with the original code's runs would mix the change of model with the change of code.
+- **Scoring is not the reason.** For seeds 43 and 44, `eval/evaluate.py` and `simcse_port/evaluation.py` give the same score on every task. Seed 42 has only been scored with the second one so far.
 
 ### Dropout curve
 
