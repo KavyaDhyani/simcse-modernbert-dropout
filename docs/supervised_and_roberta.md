@@ -13,7 +13,7 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
 | Supervised BERT-base, seeds 42, 43, 44 | done: averages 81.64, 81.56 and 81.62, mean 81.61; reproduced |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | done: averages 76.67, 76.22 and 76.63, mean 76.51; reproduced |
-| Supervised RoBERTa-base, seeds 42, 43, 44 | 42: running; 43: running; 44: not started |
+| Supervised RoBERTa-base, seeds 42, 43, 44 | 42: 82.11; 43: running; 44: running |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
 
 ## The runs
@@ -128,14 +128,15 @@ Same setup as the BERT-base runs: batch 512 as 2 x 256 with gradient checkpointi
 | Unsupervised | 42 | 83.90 | 76.67 | +0.10 | 2.62 |
 | Unsupervised | 43 | 83.69 | 76.22 | -0.35 | 2.41 |
 | Unsupervised | 44 | 83.63 | 76.63 | +0.06 | 2.67 |
-| Supervised | 42 | running | | | |
+| Supervised | 42 | 87.06 | 82.11 | -0.41 | 3.33 |
 | Supervised | 43 | running | | | |
-| Supervised | 44 | not started | | | |
+| Supervised | 44 | running | | | |
 
 - Unsupervised: mean of the three seeds 76.51, standard deviation 0.25, paper 76.57, difference -0.06. The row is reproduced (the limit is 1.0 point).
+- Supervised: 1 of 3 seeds finished, so there is no verdict on this row yet.
 - A 20-step check of both modes in the original environment passed first: no memory errors, 4.60 s per step unsupervised and 6.07 s supervised.
 
-**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to finish: 3 of the six RoBERTa-base runs.
+**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to finish: 2 of the six RoBERTa-base runs.
 
 ## Shared outputs
 
