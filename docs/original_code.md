@@ -14,8 +14,7 @@ Running the authors' 2021 SimCSE code in the old library versions it was written
 | Batch 512 on two GPUs | works with `--grad_checkpointing`; out of memory without it |
 | Dropout options, `--dropout_p` and `--same_dropout_mask` | done |
 | Unsupervised BERT-base, seeds 42, 43, 44 | done: mean 74.49, **1.76 below the paper, outside our 1.0-point limit** |
-| Dropout curve, seed 42: 0.0, 0.01, 0.05 | done: same shape as the paper's curve |
-| Dropout curve, seed 42: 0.15, 0.2, 0.5, same mask | not started |
+| Dropout curve, seed 42, all eight settings | done: same shape as the paper's curve |
 
 ## Decisions
 
@@ -89,9 +88,9 @@ The most likely reason is the seed together with the hardware. This is an explan
 - A separate reimplementation trained this model with 50 seeds: mean 75.11, lowest 73.16, highest 76.70 ([simple-simcse](https://github.com/hppRC/simple-simcse)). Our three scores are inside that range.
 - Another paper reran it with 5 seeds: 75.74 with a standard deviation of 0.90 ([arXiv 2209.09433](https://arxiv.org/abs/2209.09433)).
 
-### Dropout curve, first half
+### Dropout curve
 
-One seed (42) per setting, so small differences mean little. The paper's Table 3 is measured on STS-B dev.
+One seed (42) per setting, so small differences mean little. The paper's Table 3 is measured on STS-B dev. The first four rows are from commit `86c694e`, the other four from `08d1df1`.
 
 | Dropout | STS-B dev, paper | STS-B dev, ours | Difference | Our test average | Best checkpoint at step |
 | --- | --- | --- | --- | --- | --- |
@@ -99,14 +98,21 @@ One seed (42) per setting, so small differences mean little. The paper's Table 3
 | 0.01 | 72.6 | 74.83 | +2.23 | 67.61 | 2,125 |
 | 0.05 | 81.1 | 81.85 | +0.75 | 73.78 | 3,000 |
 | 0.1 | 82.5 | 82.00 | -0.50 | 74.86 | 5,500 |
+| 0.15 | 81.4 | 82.46 | +1.06 | 76.95 | 2,875 |
+| 0.2 | 80.5 | 82.31 | +1.81 | 76.96 | 2,125 |
+| 0.5 | 71.0 | 70.47 | -0.53 | 63.83 | 1,500 |
+| 0.1, same mask for both copies | 43.6 | 49.10 | +5.50 | 45.15 | 14,125 |
 
-- **The shape matches the paper:** the score rises with dropout up to 0.1, and most of the gain comes between 0.01 and 0.05.
-- **0.05 and 0.1 are a tie in our runs.** They differ by 0.15 on dev, less than the spread between seeds (0.48).
-- **Training peaks early.** At dropout 0.1 the best checkpoints are at steps 5,000 to 6,000 of 15,626, and the dev score then falls by 1.6 to 4.9 points by the last evaluation. Keeping the best checkpoint is therefore an important part of the recipe.
+- **The shape matches the paper:** too little dropout and too much dropout are both about 12 points worse than the middle.
+- **The same-mask run supports the paper's main claim.** With one mask for both copies, the two embeddings are identical and the score drops to 49.10, far below every other setting. So the gain comes from the difference between the two dropout masks, not from dropout as such. Our score is 5.5 points above the paper's, the largest gap in the table.
+- **We cannot name a best rate.** The paper's peak is at 0.1. Ours is at 0.15, but 0.05 to 0.2 all lie within 0.61 points on dev, and seeds alone differ by up to 0.95 at dropout 0.1.
+- **The test averages are for information only.** Rates are compared on dev, as in the paper. The test averages of 0.15 and 0.2 are about 2 points above the seed 42 run at 0.1, while their dev scores are within 0.5 points of it. One run per setting cannot show whether that is the dropout rate or chance.
+- **Training peaks early.** At dropout 0.1 the best checkpoints are at steps 5,000 to 6,000 of 15,626, and the dev score then falls by 1.6 to 4.9 points by the last evaluation. At 0.5 it falls by 8.6 points. Keeping the best checkpoint is therefore an important part of the recipe.
 
 ## Shared outputs
 
-- **Trained checkpoints:** all six are in the outputs of the two private Kaggle notebooks that trained them, under `runs/<run_id>/`.
+- **Seed 42 checkpoint at dropout 0.1:** `bert-base_unsup_p0.1_orig_seed42`, in the authors' own format (before `simcse_to_huggingface.py`), for the analysis and for the comparison with the port. It is the private Kaggle dataset *simcse-ckpt-bert-base-unsup-p0-1-orig-seed42*. Open it through its link, because shared private datasets may not show up in Kaggle's lists. With `cls_before_pooler` it scores 74.86 on average.
+- **Trained checkpoints:** all ten are in the outputs of the four private Kaggle notebooks that trained them, under `runs/<run_id>/`.
 - **Smoke checkpoint:** unsupervised BERT-base after 200 steps, in the authors' own format (before `simcse_to_huggingface.py`). It is a private Kaggle dataset named *SimCSE smoke checkpoint*. In this environment it scores 57.19 on average with `cls_before_pooler`, so another evaluation tool can be compared against that number.
 
 ## Problems
