@@ -26,6 +26,9 @@ PAPER = {
     ("sup", "roberta-large"): [77.46, 87.27, 82.36, 86.66, 83.93, 86.70, 81.95, 83.76],
 }
 PAPER_UNTRAINED_BERT = 56.70
+# Table 3 of the paper: unsupervised BERT-base, STS-B development set.
+PAPER_DROPOUT = {"p0.0": 71.1, "p0.01": 72.6, "p0.05": 81.1, "p0.1": 82.5, "p0.15": 81.4, "p0.2": 80.5, "p0.5": 71.0,
+                 "samemask0.1": 43.6}
 NAMES = {"bert-base": "BERT-base", "bert-large": "BERT-large", "roberta-base": "RoBERTa-base",
          "roberta-large": "RoBERTa-large", "modernbert-base": "ModernBERT-base"}
 MODES = {"unsup": "unsupervised", "sup": "supervised", "untrained": "untrained"}
@@ -86,6 +89,20 @@ def per_task(runs):
     return table(["Model", "Source", *HEADER], rows)
 
 
+def dropout_curve(runs):
+    """STS-B dev at each dropout setting, seed 42 only, so that every point is one run."""
+    rows = []
+    for setting, paper in PAPER_DROPOUT.items():
+        bert = runs.get(f"bert-base_unsup_{setting}_orig_seed42")
+        modernbert = runs.get(f"modernbert-base_unsup_{setting}_port_seed42")
+        rows.append(["0.1, same mask for both copies" if setting.startswith("samemask") else setting[1:],
+                     f"{paper:.1f}",
+                     f"{bert['stsb_dev_best']:.2f}" if bert else "pending",
+                     f"{bert['stsb_dev_best'] - paper:+.2f}" if bert else "",
+                     f"{modernbert['stsb_dev_best']:.2f}" if modernbert else "pending"])
+    return table(["Dropout", "BERT-base, paper", "BERT-base, ours", "Difference", "ModernBERT-base, ours"], rows)
+
+
 def released(runs):
     rows = []
     for mode in ("unsup", "sup"):
@@ -126,6 +143,12 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 ## Reproduction, per task
 
 {per_task(runs)}
+
+## Dropout curve
+
+Unsupervised training at each dropout rate, scored on the STS-B **development** set (the paper's Table 3). These are not test scores. Every point of ours is one run with seed 42, so small differences mean little. BERT-base uses the original code, ModernBERT-base uses the port.
+
+{dropout_curve(runs)}
 
 ## Reference: the authors' released models
 

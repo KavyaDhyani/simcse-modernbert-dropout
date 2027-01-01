@@ -10,7 +10,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 
 | Model | Paper | Ours (mean) | Spread | Runs | Difference | Within 1.0 |
 | --- | --- | --- | --- | --- | --- | --- |
-| BERT-base, unsupervised | 76.25 | pending |  |  |  | pending |
+| BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | no |
 | RoBERTa-base, unsupervised | 76.57 | pending |  |  |  | pending |
 | RoBERTa-large, unsupervised | 78.90 | pending |  |  |  | pending |
 | BERT-base, supervised | 81.57 | pending |  |  |  | pending |
@@ -22,7 +22,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | Model | Source | STS12 | STS13 | STS14 | STS15 | STS16 | STS-B | SICK-R | Average |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | BERT-base, unsupervised | paper | 68.40 | 82.41 | 74.38 | 80.91 | 78.56 | 76.85 | 72.23 | 76.25 |
-| BERT-base, unsupervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+| BERT-base, unsupervised | ours | 66.80 | 79.56 | 71.81 | 79.44 | 77.03 | 76.13 | 70.64 | 74.49 |
 | RoBERTa-base, unsupervised | paper | 70.16 | 81.77 | 73.24 | 81.36 | 80.65 | 80.22 | 68.56 | 76.57 |
 | RoBERTa-base, unsupervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 | RoBERTa-large, unsupervised | paper | 72.86 | 83.99 | 75.62 | 84.77 | 81.80 | 81.98 | 71.26 | 78.90 |
@@ -33,6 +33,21 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | RoBERTa-base, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 | RoBERTa-large, supervised | paper | 77.46 | 87.27 | 82.36 | 86.66 | 83.93 | 86.70 | 81.95 | 83.76 |
 | RoBERTa-large, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+
+## Dropout curve
+
+Unsupervised training at each dropout rate, scored on the STS-B **development** set (the paper's Table 3). These are not test scores. Every point of ours is one run with seed 42, so small differences mean little. BERT-base uses the original code, ModernBERT-base uses the port.
+
+| Dropout | BERT-base, paper | BERT-base, ours | Difference | ModernBERT-base, ours |
+| --- | --- | --- | --- | --- |
+| 0.0 | 71.1 | 69.43 | -1.67 | pending |
+| 0.01 | 72.6 | 74.83 | +2.23 | pending |
+| 0.05 | 81.1 | 81.85 | +0.75 | pending |
+| 0.1 | 82.5 | 82.00 | -0.50 | pending |
+| 0.15 | 81.4 | pending |  | pending |
+| 0.2 | 80.5 | pending |  | pending |
+| 0.5 | 71.0 | pending |  | pending |
+| 0.1, same mask for both copies | 43.6 | pending |  | pending |
 
 ## Reference: the authors' released models
 
