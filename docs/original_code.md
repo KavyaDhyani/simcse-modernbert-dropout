@@ -106,6 +106,7 @@ One seed (42) per setting, so small differences mean little. The paper's Table 3
 
 ## Shared outputs
 
+- **Seed 42 checkpoint at dropout 0.1:** `bert-base_unsup_p0.1_orig_seed42`, in the authors' own format (before `simcse_to_huggingface.py`), for the analysis and for the comparison with the port. It is the private Kaggle dataset *simcse-ckpt-bert-base-unsup-p0-1-orig-seed42*. Open it through its link, because shared private datasets may not show up in Kaggle's lists. With `cls_before_pooler` it scores 74.86 on average.
 - **Trained checkpoints:** all six are in the outputs of the two private Kaggle notebooks that trained them, under `runs/<run_id>/`.
 - **Smoke checkpoint:** unsupervised BERT-base after 200 steps, in the authors' own format (before `simcse_to_huggingface.py`). It is a private Kaggle dataset named *SimCSE smoke checkpoint*. In this environment it scores 57.19 on average with `cls_before_pooler`, so another evaluation tool can be compared against that number.
 
