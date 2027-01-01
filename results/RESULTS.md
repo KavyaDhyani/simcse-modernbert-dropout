@@ -13,7 +13,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | no |
 | RoBERTa-base, unsupervised | 76.57 | pending |  |  |  | pending |
 | RoBERTa-large, unsupervised | 78.90 | pending |  |  |  | pending |
-| BERT-base, supervised | 81.57 | pending |  |  |  | pending |
+| BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
 | RoBERTa-base, supervised | 82.52 | pending |  |  |  | pending |
 | RoBERTa-large, supervised | 83.76 | pending |  |  |  | pending |
 
@@ -28,7 +28,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | RoBERTa-large, unsupervised | paper | 72.86 | 83.99 | 75.62 | 84.77 | 81.80 | 81.98 | 71.26 | 78.90 |
 | RoBERTa-large, unsupervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 | BERT-base, supervised | paper | 75.30 | 84.67 | 80.19 | 85.40 | 80.82 | 84.25 | 80.39 | 81.57 |
-| BERT-base, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+| BERT-base, supervised | ours | 75.35 | 84.71 | 80.21 | 85.54 | 80.94 | 84.17 | 80.32 | 81.61 |
 | RoBERTa-base, supervised | paper | 76.53 | 85.21 | 80.95 | 86.03 | 82.57 | 85.83 | 80.50 | 82.52 |
 | RoBERTa-base, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 | RoBERTa-large, supervised | paper | 77.46 | 87.27 | 82.36 | 86.66 | 83.93 | 86.70 | 81.95 | 83.76 |
@@ -40,14 +40,14 @@ Unsupervised training at each dropout rate, scored on the STS-B **development** 
 
 | Dropout | BERT-base, paper | BERT-base, ours | Difference | ModernBERT-base, ours |
 | --- | --- | --- | --- | --- |
-| 0.0 | 71.1 | 69.43 | -1.67 | pending |
+| 0.0 | 71.1 | 69.43 | -1.67 | 36.49 |
 | 0.01 | 72.6 | 74.83 | +2.23 | pending |
 | 0.05 | 81.1 | 81.85 | +0.75 | pending |
-| 0.1 | 82.5 | 82.00 | -0.50 | pending |
-| 0.15 | 81.4 | pending |  | pending |
-| 0.2 | 80.5 | pending |  | pending |
-| 0.5 | 71.0 | pending |  | pending |
-| 0.1, same mask for both copies | 43.6 | pending |  | pending |
+| 0.1 | 82.5 | 82.00 | -0.50 | 78.79 |
+| 0.15 | 81.4 | 82.46 | +1.06 | pending |
+| 0.2 | 80.5 | 82.31 | +1.81 | pending |
+| 0.5 | 71.0 | 70.47 | -0.53 | pending |
+| 0.1, same mask for both copies | 43.6 | 49.10 | +5.50 | pending |
 
 ## Reference: the authors' released models
 
