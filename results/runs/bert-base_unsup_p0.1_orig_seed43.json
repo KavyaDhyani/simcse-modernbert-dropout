@@ -1,0 +1,42 @@
+{
+  "run_id": "bert-base_unsup_p0.1_orig_seed43",
+  "stage": 2,
+  "model": "bert-base",
+  "hf_model": "google-bert/bert-base-uncased",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "orig",
+  "git_commit": "86c694e56a4b4cd35279842b18248f9f5ca8c050",
+  "seed": 43,
+  "hparams": {
+    "batch_size": 64,
+    "per_device_batch": 64,
+    "num_gpus": 1,
+    "lr": 3e-05,
+    "epochs": 1,
+    "max_len": 32,
+    "temp": 0.05,
+    "pooler_type": "cls",
+    "mlp_only_train": true,
+    "fp16": true,
+    "grad_checkpointing": false
+  },
+  "stsb_dev_best": 81.05,
+  "test": {
+    "STS12": 65.1,
+    "STS13": 77.76,
+    "STS14": 70.68,
+    "STS15": 79.77,
+    "STS16": 77.28,
+    "STSBenchmark": 75.9,
+    "SICKRelatedness": 69.98,
+    "avg7": 73.78,
+    "avg6_no_stsb": 73.43
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": "1 x Tesla T4",
+  "train_hours": 3.54,
+  "checkpoint_location": "notebook output: runs/bert-base_unsup_p0.1_orig_seed43",
+  "notes": "Trained on one GPU while another run used the session's second GPU."
+}

@@ -1,6 +1,6 @@
 # Original code: working notes
 
-Running the authors' 2021 SimCSE code unchanged, in the old library versions it was written for.
+Running the authors' 2021 SimCSE code in the old library versions it was written for, with two options added for the dropout experiments.
 
 ## Status
 
@@ -12,12 +12,18 @@ Running the authors' 2021 SimCSE code unchanged, in the old library versions it 
 | `notebooks/train_orig.ipynb` | done |
 | Timing and smoke checkpoint | done |
 | Batch 512 on two GPUs | works with `--grad_checkpointing`; out of memory without it |
+| Dropout options, `--dropout_p` and `--same_dropout_mask` | done |
+| Unsupervised BERT-base, seeds 42, 43, 44 | done: mean 74.49, **1.76 below the paper, outside our 1.0-point limit** |
+| Dropout curve, seed 42: 0.0, 0.01, 0.05 | done: same shape as the paper's curve |
+| Dropout curve, seed 42: 0.15, 0.2, 0.5, same mask | not started |
 
 ## Decisions
 
-- **The authors' code is unchanged.** It is their repository at commit `102d450`; `simcse_orig/CHANGES.md` lists the files left out.
+- **The authors' code does what it always did unless a dropout option is given.** It is their repository at commit `102d450`. `simcse_orig/CHANGES.md` lists the files left out, the two added options and how they were checked.
 - **Evaluation every 125 steps.** The paper's appendix says 250, but the authors' published scripts use 125, and we follow the scripts.
 - **One process sees one GPU.** On a two-GPU machine the Hugging Face Trainer would otherwise turn batch 64 into 128 without an error. `--nproc 2` starts one process per GPU and splits the batch instead.
+- **The authors' full evaluation is kept,** although most of a run's time goes into it (see the table below).
+- **Two runs side by side, one per GPU.** Kaggle counts a two-GPU session's hours once, so this halves the GPU hours. Each run has its own copy of the code and data folders and sees one GPU, so the experiment is the same as a run on its own.
 - **Seeds 42, 43 and 44.** The authors' scripts set no seed, so they use the Trainer's default, 42.
 - **Scoring works on a copy of the checkpoint,** because the authors' converter overwrites the files it is given.
 
@@ -39,21 +45,68 @@ Short unsupervised BERT-base runs on one Kaggle T4 (batch 64, seed 42, commit `d
 | 20 steps | 44.32 | not scored |
 | 200 steps (smoke checkpoint) | 63.33 | 57.19 |
 | 500 steps | 68.38 | not scored |
-| Paper, full run (15,625 steps) | 82.5 | 76.25 |
+| Paper, full run (15,626 steps) | 82.5 | 76.25 |
 
 Time for one full unsupervised BERT-base run on one T4, projected from those runs:
 
 | Part | Time |
 | --- | --- |
-| 15,625 training steps at 3.38 steps per second | 1.3 h |
-| 126 evaluations with saving, about 76 s each | 2.6 h |
+| 15,626 training steps at 3.38 steps per second | 1.3 h |
+| 125 evaluations with saving, about 76 s each | 2.6 h |
 | The authors' 7 classification tasks after training | about 0.2 h |
 | **Total** | **about 4.1 h** |
 
-The authors' trainer repeats the last evaluation when training ends, which is why there are 126 and not 125. Most of the time is evaluation. Each one encodes the train, dev and test splits of STS-B and SICK-R, 18,555 sentence pairs, but only the 2,000 dev pairs are used to choose the best checkpoint.
+The six full runs took 3.5 to 4.3 h. The training file has 1,000,000 lines, but one sentence contains a hidden line-break character and is read as two, so there are 1,000,001 rows and 15,626 steps. Most of the time is evaluation. Each one encodes the train, dev and test splits of STS-B and SICK-R, 18,555 sentence pairs, but only the 2,000 dev pairs are used to choose the best checkpoint.
+
+Two runs side by side do not slow each other down. With 250 steps and 3 evaluations each, they took 292 s and 272 s. The single-run numbers above predict about 302 s.
+
+### Unsupervised BERT-base, three seeds
+
+Full runs at dropout 0.1, commit `86c694e`. STS-B dev chooses the checkpoint; the other columns are test scores.
+
+| | STS-B dev | STS12 | STS13 | STS14 | STS15 | STS16 | STS-B | SICK-R | Average |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seed 42 | 82.00 | 67.88 | 79.74 | 72.06 | 79.53 | 77.21 | 76.63 | 70.99 | 74.86 |
+| Seed 43 | 81.05 | 65.10 | 77.76 | 70.68 | 79.77 | 77.28 | 75.90 | 69.98 | 73.78 |
+| Seed 44 | 81.39 | 67.42 | 81.18 | 72.70 | 79.01 | 76.61 | 75.85 | 70.96 | 74.82 |
+| **Mean** | **81.48** | 66.80 | 79.56 | 71.81 | 79.44 | 77.03 | 76.13 | 70.64 | **74.49** |
+| Standard deviation | 0.48 | 1.49 | 1.72 | 1.03 | 0.39 | 0.37 | 0.44 | 0.57 | 0.61 |
+| Paper | 82.5 | 68.40 | 82.41 | 74.38 | 80.91 | 78.56 | 76.85 | 72.23 | 76.25 |
+| Difference | -1.02 | -1.60 | -2.85 | -2.57 | -1.47 | -1.53 | -0.72 | -1.59 | -1.76 |
+
+**By our rule (mean within 1.0 point of the paper) this row is not reproduced.** No seed reaches the limit on its own either.
+
+What we ruled out:
+
+- **Data:** the training file has the same SHA-256 as the one the authors publish.
+- **Settings:** batch size, learning rate, evaluation steps, temperature, pooler and fp16 are those of the authors' `run_unsup_example.sh`.
+- **Scoring:** the same scoring gives exactly 76.25 for the authors' released model.
+- **Checkpoint choice:** in every run the saved model is the one with the best dev score.
+
+The most likely reason is the seed together with the hardware. This is an explanation, not something we have tested:
+
+- The authors used one seed, the library's default 42, and say that seeds, hardware and evaluation steps change the result ([SimCSE issue 63](https://github.com/princeton-nlp/SimCSE/issues/63)). Their README adds that they used RTX 3090 GPUs with CUDA 11 and that other devices may give slightly different scores.
+- A separate reimplementation trained this model with 50 seeds: mean 75.11, lowest 73.16, highest 76.70 ([simple-simcse](https://github.com/hppRC/simple-simcse)). Our three scores are inside that range.
+- Another paper reran it with 5 seeds: 75.74 with a standard deviation of 0.90 ([arXiv 2209.09433](https://arxiv.org/abs/2209.09433)).
+
+### Dropout curve, first half
+
+One seed (42) per setting, so small differences mean little. The paper's Table 3 is measured on STS-B dev.
+
+| Dropout | STS-B dev, paper | STS-B dev, ours | Difference | Our test average | Best checkpoint at step |
+| --- | --- | --- | --- | --- | --- |
+| 0.0 | 71.1 | 69.43 | -1.67 | 59.16 | 14,250 |
+| 0.01 | 72.6 | 74.83 | +2.23 | 67.61 | 2,125 |
+| 0.05 | 81.1 | 81.85 | +0.75 | 73.78 | 3,000 |
+| 0.1 | 82.5 | 82.00 | -0.50 | 74.86 | 5,500 |
+
+- **The shape matches the paper:** the score rises with dropout up to 0.1, and most of the gain comes between 0.01 and 0.05.
+- **0.05 and 0.1 are a tie in our runs.** They differ by 0.15 on dev, less than the spread between seeds (0.48).
+- **Training peaks early.** At dropout 0.1 the best checkpoints are at steps 5,000 to 6,000 of 15,626, and the dev score then falls by 1.6 to 4.9 points by the last evaluation. Keeping the best checkpoint is therefore an important part of the recipe.
 
 ## Shared outputs
 
+- **Trained checkpoints:** all six are in the outputs of the two private Kaggle notebooks that trained them, under `runs/<run_id>/`.
 - **Smoke checkpoint:** unsupervised BERT-base after 200 steps, in the authors' own format (before `simcse_to_huggingface.py`). It is a private Kaggle dataset named *SimCSE smoke checkpoint*. In this environment it scores 57.19 on average with `cls_before_pooler`, so another evaluation tool can be compared against that number.
 
 ## Problems
