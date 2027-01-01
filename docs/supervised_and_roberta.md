@@ -11,7 +11,7 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | Batch-512 memory recipe | done: two GPUs, 256 each, with gradient checkpointing |
 | Report skeleton, section stubs, references | done |
 | 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
-| Supervised BERT-base, seeds 42, 43, 44 | waiting for the GPU quota, which resets on 2 January |
+| Supervised BERT-base, seeds 42, 43, 44 | 42 and 43 done (averages 81.64 and 81.56); 44 running |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | Supervised RoBERTa-base, seeds 42, 43, 44 | not started |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
@@ -107,6 +107,20 @@ The test ran three times on T4s. All one-pass peaks were identical each time. In
 
 The similarity table is 512 x 1024 on each GPU: every sentence is compared with all 512 candidate matches and all 512 hard negatives. So splitting the batch over two GPUs keeps all the negatives.
 
+### Supervised BERT-base results
+
+Spearman x 100 on the STS test sets, pooler `cls`, two Tesla T4s, code at commit `2d31285`. The checkpoint was picked on the STS-B development split. Full scores are in `results/runs/`.
+
+| Seed | STS-B dev | Average of 7 test sets | Difference from the paper (81.57) | Training hours |
+| --- | --- | --- | --- | --- |
+| 42 | 86.28 | 81.64 | +0.07 | 3.02 |
+| 43 | 86.28 | 81.56 | -0.01 | 3.02 |
+| 44 | running | | | |
+
+Mean of the two finished seeds: 81.60. That is within 1.0 point of the paper, but the row counts as reproduced only once all three seeds are in. The two equal development scores are a rounding coincidence (86.282 and 86.278).
+
+**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Still to run: supervised BERT-base seed 44 and the six RoBERTa-base runs.
+
 ## Shared outputs
 
 - `report/README.md`: how the report is put together. `report/references.md`: full credits.
@@ -115,4 +129,4 @@ The similarity table is 512 x 1024 on each GPU: every sentence is compared with 
 
 - **Checkpointed steps are slow in the original environment.** A step takes 6.18 s, against 1.67 s for the same batch per GPU in the memory test with current libraries. A likely reason: PyTorch 1.7.1 recomputes the checkpointed layers in full precision instead of fp16. Its `torch/utils/checkpoint.py` does not switch fp16 back on for the recomputation; version 1.8.0 does. The gradients are still correct, only slower to compute. How much of the gap this explains has not been measured.
 - **Time per supervised BERT-base run, projected:** 1,617 steps at 6.18 s take 2.8 h. From the rehearsal, each of the 13 evaluations takes about 70 s (0.3 h in total), and the authors' transfer tasks after training about 10 minutes. With setup and scoring that is about 3.3 h per seed and 10 h for three. The six RoBERTa-base runs come on top, so the week's 30 GPU-hours will be tight.
-- **A warning that is harmless here.** After training, the log says "None of the inputs have requires_grad=True. Gradients will be None". It comes from the final evaluation, which needs no gradients. If it ever shows up before "Training completed", the encoder is not learning and the run is invalid.
+- **A warning that is harmless during evaluation.** The log says "None of the inputs have requires_grad=True. Gradients will be None" when the model is scored on the development set, from step 125 on. Scoring needs no gradients. In the finished runs it never appears in the first 124 training steps, and the loss keeps falling. If it ever shows up before the first evaluation, the encoder is not learning and the run is invalid.
