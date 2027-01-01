@@ -10,9 +10,9 @@ How every model is scored, and how the scores become tables.
 | `eval/evaluate.py` and `notebooks/evaluate.ipynb` | done |
 | Released checkpoints against the paper | done: all six averages within 0.01 |
 | Original-code smoke checkpoint | done: same scores as in the original environment |
-| ModernBERT smoke checkpoint from the port | waiting for the checkpoint |
+| ModernBERT checkpoints from the port | done: same development scores as in training |
 | Untrained baselines | done |
-| `eval/aggregate.py` | done: reproduction, per-task and reference tables |
+| `eval/aggregate.py` | done: reproduction, per-task, dropout curve and reference tables |
 | Test of sharing a private Kaggle dataset | not started |
 
 ## Decisions
@@ -45,6 +45,16 @@ One Kaggle run on a T4 (commit `e3c9bd0`, torch 2.11.0, transformers 5.20.2, num
 | `cls_before_pooler` | 31.39 | 21.38 |
 
 ModernBERT starts lower than BERT with all three poolers, so its gain from SimCSE must be measured from its own untrained score.
+
+**Cross-check of trained runs** (commit `58f66e7`; scored again from the shared checkpoints, pooler `cls_before_pooler`, seed 42):
+
+| Run | STS-B dev in training | STS-B dev here | Average of 7 here |
+| --- | --- | --- | --- |
+| BERT-base, dropout 0.1, original code | 82.00 | 82.00 | 74.86 |
+| ModernBERT-base, dropout 0.0, port | 36.49 | 36.49 | 29.24 |
+| ModernBERT-base, dropout 0.1, port | 78.79 | 78.79 | 73.72 |
+
+For the BERT-base run, the average also equals the one measured in the original environment, and no task differs by more than 0.01.
 
 **Time:** 43 minutes for the whole notebook: 16 scorings (one model with one pooler each), four of them with large models.
 
