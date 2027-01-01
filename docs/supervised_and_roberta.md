@@ -12,8 +12,8 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | Report skeleton, section stubs, references | done |
 | 20-step rehearsal of the training notebook | done: trains, scores and writes a valid result file |
 | Supervised BERT-base, seeds 42, 43, 44 | done: averages 81.64, 81.56 and 81.62, mean 81.61; reproduced |
-| Unsupervised RoBERTa-base, seeds 42, 43, 44 | 42: running; 43: 76.22; 44: running |
-| Supervised RoBERTa-base, seeds 42, 43, 44 | 42: not started; 43: not started; 44: not started |
+| Unsupervised RoBERTa-base, seeds 42, 43, 44 | 42: 76.67; 43: 76.22; 44: running |
+| Supervised RoBERTa-base, seeds 42, 43, 44 | 42: running; 43: not started; 44: not started |
 | RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
 
 ## The runs
@@ -125,17 +125,17 @@ Same setup as the BERT-base runs: batch 512 as 2 x 256 with gradient checkpointi
 
 | Mode | Seed | STS-B dev | Average of 7 test sets | Difference from the paper | Training hours |
 | --- | --- | --- | --- | --- | --- |
-| Unsupervised | 42 | running | | | |
+| Unsupervised | 42 | 83.90 | 76.67 | +0.10 | 2.62 |
 | Unsupervised | 43 | 83.69 | 76.22 | -0.35 | 2.41 |
 | Unsupervised | 44 | running | | | |
-| Supervised | 42 | not started | | | |
+| Supervised | 42 | running | | | |
 | Supervised | 43 | not started | | | |
 | Supervised | 44 | not started | | | |
 
-- Unsupervised: 1 of 3 seeds finished, so there is no verdict on this row yet.
+- Unsupervised: 2 of 3 seeds finished, so there is no verdict on this row yet.
 - A 20-step check of both modes in the original environment passed first: no memory errors, 4.60 s per step unsupervised and 6.07 s supervised.
 
-**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to finish: 5 of the six RoBERTa-base runs.
+**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. Supervised BERT-base is done. Still to finish: 4 of the six RoBERTa-base runs.
 
 ## Shared outputs
 
