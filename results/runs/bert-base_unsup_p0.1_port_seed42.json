@@ -1,0 +1,42 @@
+{
+  "run_id": "bert-base_unsup_p0.1_port_seed42",
+  "stage": 2,
+  "model": "bert-base",
+  "hf_model": "google-bert/bert-base-uncased",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "port",
+  "git_commit": "e7fb8dcf421b956fad29545b5a64600efaba49f6",
+  "seed": 42,
+  "hparams": {
+    "batch_size": 64,
+    "per_device_batch": 64,
+    "num_gpus": 1,
+    "lr": 3e-05,
+    "epochs": 1,
+    "max_len": 32,
+    "temp": 0.05,
+    "pooler_type": "cls",
+    "mlp_only_train": true,
+    "fp16": true,
+    "grad_checkpointing": false
+  },
+  "stsb_dev_best": 82.84,
+  "test": {
+    "STS12": 69.76,
+    "STS13": 81.66,
+    "STS14": 74.61,
+    "STS15": 81.3,
+    "STS16": 78.91,
+    "STSBenchmark": 77.79,
+    "SICKRelatedness": 71.5,
+    "avg7": 76.5,
+    "avg6_no_stsb": 76.29
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": "1 x Tesla T4",
+  "train_hours": 1.023,
+  "checkpoint_location": "Kaggle dataset simcse-port-bert-base-unsup-seed42: runs/bert-base_unsup_p0.1_port_seed42",
+  "notes": "Trained before the code was committed; the code used was later checked by hash to be identical to git_commit. Port check run. Test scores are from simcse_port/evaluation.py, not yet from eval/evaluate.py."
+}
