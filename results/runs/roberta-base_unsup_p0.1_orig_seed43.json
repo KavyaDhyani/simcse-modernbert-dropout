@@ -1,0 +1,42 @@
+{
+  "run_id": "roberta-base_unsup_p0.1_orig_seed43",
+  "stage": 2,
+  "model": "roberta-base",
+  "hf_model": "FacebookAI/roberta-base",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "orig",
+  "git_commit": "2d31285743e7ec214bcf386be499edd41c2a0d78",
+  "seed": 43,
+  "hparams": {
+    "batch_size": 512,
+    "per_device_batch": 256,
+    "num_gpus": 2,
+    "lr": 1e-05,
+    "epochs": 1,
+    "max_len": 32,
+    "temp": 0.05,
+    "pooler_type": "cls",
+    "mlp_only_train": true,
+    "fp16": true,
+    "grad_checkpointing": true
+  },
+  "stsb_dev_best": 83.69,
+  "test": {
+    "STS12": 68.77,
+    "STS13": 81.24,
+    "STS14": 72.35,
+    "STS15": 81.46,
+    "STS16": 80.79,
+    "STSBenchmark": 80.45,
+    "SICKRelatedness": 68.48,
+    "avg7": 76.22,
+    "avg6_no_stsb": 75.52
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": "2 x Tesla T4",
+  "train_hours": 2.407,
+  "checkpoint_location": "notebook output: runs/roberta-base_unsup_p0.1_orig_seed43",
+  "notes": ""
+}
