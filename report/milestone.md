@@ -3,6 +3,7 @@
 **In short.** The data is checked and in use, the baselines are run, and the first results are in.
 
 - Supervised BERT-base is reproduced: 81.61 against the paper's 81.57.
+- Unsupervised RoBERTa-base is reproduced: 76.51 against the paper's 76.57.
 - Unsupervised BERT-base is **not** reproduced with the authors' original code: 74.49 against 76.25, and our limit is 1.0 point. Our version of the code for current libraries does reach the paper's score, with 76.20.
 - The dropout curve of BERT-base has the same shape as the paper's.
 - The first two ModernBERT runs show that dropout matters for that model as well.
@@ -11,7 +12,7 @@
 | --- | --- | --- |
 | Data cleaned | Done: all files checked, oddities recorded | 1 |
 | Baseline run | Done: the authors' released models and the untrained models | 2 |
-| A first result | Done: 20 models trained, 2 of the 4 main rows complete | 3 |
+| A first result | Done: 21 models trained, 3 of the 4 main rows complete | 3 |
 
 **The question.** SimCSE trains sentence embeddings by encoding the same sentence twice with different dropout noise (Gao et al., 2021). We reproduce that result. Then we test whether it still holds for ModernBERT, which was pretrained with almost no dropout (Warner et al., 2024).
 
@@ -61,7 +62,7 @@ Our unsupervised models are scored with the [CLS] vector. ModernBERT starts lowe
 | --- | --- | --- | --- | --- | --- | --- |
 | BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | **no** |
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
-| RoBERTa-base, unsupervised | 76.57 | 76.44 | 0.32 | 2 of 3 | -0.12 | yes, so far |
+| RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
 | RoBERTa-base, supervised | 82.52 | pending | | 0 of 3 | | pending |
 | RoBERTa-large (optional) | 78.90 / 83.76 | pending | | 0 | | pending |
 
@@ -110,8 +111,7 @@ The BERT-base runs use the original code, the ModernBERT runs use the port.
 
 | Work | State | Who |
 | --- | --- | --- |
-| RoBERTa-base, unsupervised, seed 44 | running | Navjeet |
-| RoBERTa-base, supervised, 3 seeds | seed 42 running, 43 and 44 next | Navjeet |
+| RoBERTa-base, supervised, 3 seeds | seeds 42 and 43 running, 44 next | Navjeet |
 | ModernBERT, the other 6 dropout settings | running | Yash |
 | ModernBERT at its best rate, seeds 43 and 44 | after the sweep; the rate is chosen on dev only | Yash |
 | Port results in the tables; port seed 42 scored with the shared evaluation | next | Aadi |
