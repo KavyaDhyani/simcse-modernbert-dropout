@@ -1,0 +1,42 @@
+{
+  "run_id": "modernbert-base_unsup_p0.0_port_seed42",
+  "stage": 2,
+  "model": "modernbert-base",
+  "hf_model": "answerdotai/ModernBERT-base",
+  "mode": "unsup",
+  "dropout": 0.0,
+  "same_mask": false,
+  "code": "port",
+  "git_commit": "e7fb8dcf421b956fad29545b5a64600efaba49f6",
+  "seed": 42,
+  "hparams": {
+    "batch_size": 64,
+    "per_device_batch": 64,
+    "num_gpus": 1,
+    "lr": 3e-05,
+    "epochs": 1,
+    "max_len": 32,
+    "temp": 0.05,
+    "pooler_type": "cls",
+    "mlp_only_train": true,
+    "fp16": true,
+    "grad_checkpointing": false
+  },
+  "stsb_dev_best": 36.49,
+  "test": {
+    "STS12": 21.91,
+    "STS13": 34.19,
+    "STS14": 23.48,
+    "STS15": 27.74,
+    "STS16": 36.29,
+    "STSBenchmark": 25.98,
+    "SICKRelatedness": 35.08,
+    "avg7": 29.24,
+    "avg6_no_stsb": 29.78
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": "1 x Tesla T4",
+  "train_hours": 1.868,
+  "checkpoint_location": "Kaggle dataset simcse-port-modernbert-unsup-seed42: runs/modernbert-base_unsup_p0.0_port_seed42",
+  "notes": "Trained before the code was committed; the code used was later checked by hash to be identical to git_commit."
+}
