@@ -11,7 +11,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | Model | Paper | Ours (mean) | Spread | Runs | Difference | Within 1.0 |
 | --- | --- | --- | --- | --- | --- | --- |
 | BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | no |
-| RoBERTa-base, unsupervised | 76.57 | 76.44 | 0.32 | 2 | -0.12 | yes (so far) |
+| RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
 | RoBERTa-large, unsupervised | 78.90 | pending |  |  |  | pending |
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
 | RoBERTa-base, supervised | 82.52 | pending |  |  |  | pending |
@@ -24,7 +24,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | BERT-base, unsupervised | paper | 68.40 | 82.41 | 74.38 | 80.91 | 78.56 | 76.85 | 72.23 | 76.25 |
 | BERT-base, unsupervised | ours | 66.80 | 79.56 | 71.81 | 79.44 | 77.03 | 76.13 | 70.64 | 74.49 |
 | RoBERTa-base, unsupervised | paper | 70.16 | 81.77 | 73.24 | 81.36 | 80.65 | 80.22 | 68.56 | 76.57 |
-| RoBERTa-base, unsupervised | ours | 68.57 | 81.44 | 72.91 | 81.78 | 80.88 | 80.57 | 68.98 | 76.44 |
+| RoBERTa-base, unsupervised | ours | 68.64 | 81.56 | 73.13 | 81.78 | 80.88 | 80.58 | 68.99 | 76.51 |
 | RoBERTa-large, unsupervised | paper | 72.86 | 83.99 | 75.62 | 84.77 | 81.80 | 81.98 | 71.26 | 78.90 |
 | RoBERTa-large, unsupervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 | BERT-base, supervised | paper | 75.30 | 84.67 | 80.19 | 85.40 | 80.82 | 84.25 | 80.39 | 81.57 |
