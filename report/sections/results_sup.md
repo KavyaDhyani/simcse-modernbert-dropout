@@ -9,8 +9,8 @@ The supervised BERT-base row, both RoBERTa-base rows, and where RoBERTa-large st
 | BERT-base | Supervised | 512 | 5e-5 | 3 | `cls` | 42, 43, 44 | 81.57 |
 | RoBERTa-base | Unsupervised | 512 | 1e-5 | 1 | `cls_before_pooler` | 42, 43, 44 | 76.57 |
 | RoBERTa-base | Supervised | 512 | 5e-5 | 3 | `cls` | 42, 43, 44 | 82.52 |
-| RoBERTa-large | Unsupervised | 512 | 3e-5 | 1 | `cls_before_pooler` | none yet | 78.90 |
-| RoBERTa-large | Supervised | 512 | 1e-5 | 3 | `cls` | none yet | 83.76 |
+| RoBERTa-large | Unsupervised | 512 | 3e-5 | 1 | `cls_before_pooler` | not run | 78.90 |
+| RoBERTa-large | Supervised | 512 | 1e-5 | 3 | `cls` | not run | 83.76 |
 
 Every run uses dropout 0.1, maximum length 32, temperature 0.05 and fp16, and trains on the same data: the NLI triples for the supervised rows, the Wikipedia sentences for the unsupervised ones. The batch of 512 is split over two T4 GPUs with 256 each and gradient checkpointing, which keeps every negative in the batch. Checkpoints are chosen on the STS-B development split only. Full settings and the memory measurements are in the setup section.
 
@@ -52,11 +52,12 @@ Every run uses dropout 0.1, maximum length 32, temperature 0.05 and fp16, and tr
 
 ## RoBERTa-large
 
-Both RoBERTa-large rows are still pending, and this model was optional from the start.
+Both RoBERTa-large rows read **not run**. This was a decision, not a missing result.
 
-- **The rule was fixed in advance.** Run it only if every base run is finished by the end of Day 8 and at least 15 GPU-hours remain. The base runs are now all finished; the remaining GPU quota has not been checked yet, so the decision is still open.
-- **Memory is the first obstacle.** At a batch of 512, RoBERTa-large does not train on one T4 in either mode: supervised, not even one forward and backward pass fits with checkpointing, and unsupervised, one pass fits at 10.51 GB but a full training step runs out of memory. On two GPUs at 256 each with checkpointing, unsupervised fits at 11.58 GB per GPU, while supervised fits one pass at 11.73 GB and then runs out of memory in a full step.
-- **A short check comes before any run.** RoBERTa-base passed a 20-step check in the original environment in both modes before its real runs, and RoBERTa-large would take the same check first. The paper's averages for it are 78.90 unsupervised and 83.76 supervised.
+- **A run would not fit a Kaggle session.** At about 15 hours per run it is over the 12-hour session limit, and a run that is cut off at the limit produces nothing usable.
+- **Supervised does not fit a batch of 512, even on two GPUs.** With 256 per GPU and gradient checkpointing, one forward and backward pass fits at 11.73 GB and a full training step then runs out of memory. Unsupervised fits at 11.58 GB per GPU, but the supervised row could not be run at the same settings.
+- **The batch is not reduced to make it fit.** The other sentences in a batch are the negatives in the loss, so a smaller batch is a different experiment and its scores would not be comparable with the rest of the table. Cutting the batch to fit the hardware would buy a number that means something else.
+- **What stays in the report** is the evaluation check on the authors' released RoBERTa-large models: 78.90 unsupervised and 83.76 supervised, both scored within 0.01 of the paper with our evaluation. That shows the scoring is sound at this size without claiming a reproduction we did not run.
 
 ## Scores per test set
 
@@ -74,6 +75,7 @@ Both RoBERTa-large rows are still pending, and this model was optional from the 
 - **The averages hide per-task differences of up to a point.** The largest are STS12 on supervised RoBERTa-base, 1.00 below the paper, and STS12 on unsupervised RoBERTa-base, 1.52 below, both partly offset by other tasks.
 - **The closest row is supervised BERT-base,** where no task is more than 0.08 away from the paper.
 - **The authors' released models score within 0.01 of the paper on the same evaluation,** so the differences above come from our training runs, not from the scoring.
+- **The two RoBERTa-large rows in this table are the paper's numbers only.** We ran no RoBERTa-large model, so there is nothing of ours to put beside them; the released checkpoints of that size are scored in `results/RESULTS.md`.
 
 ## Comparison with the paper
 
@@ -82,9 +84,9 @@ Both RoBERTa-large rows are still pending, and this model was optional from the 
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
 | RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
 | RoBERTa-base, supervised | 82.52 | 82.08 | 0.04 | 3 | -0.44 | yes |
-| RoBERTa-large, unsupervised | 78.90 | pending | | 0 | | pending |
-| RoBERTa-large, supervised | 83.76 | pending | | 0 | | pending |
+| RoBERTa-large, unsupervised | 78.90 | not run | | 0 | | not run |
+| RoBERTa-large, supervised | 83.76 | not run | | 0 | | not run |
 
 - **All three base rows are reproduced.** The two RoBERTa-base rows and the supervised BERT-base row are within 1.0 point, and the spread over seeds is at most 0.25 in every case.
 - **The supervised RoBERTa-base row is the one to watch.** It is the only reproduced row where all three seeds fall on the same side of the paper, 0.41 to 0.49 below it. With three seeds we can say the mean is stable; we cannot say why it sits slightly under.
-- **Nothing here is claimed about RoBERTa-large.** It has no runs, so its rows say pending.
+- **RoBERTa-large is not claimed either way.** Its rows say not run for the reasons above, and the released models of that size are used only to check the evaluation.

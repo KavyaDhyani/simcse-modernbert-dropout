@@ -12,10 +12,15 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | --- | --- | --- | --- | --- | --- | --- |
 | BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | no |
 | RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
-| RoBERTa-large, unsupervised | 78.90 | pending |  |  |  | pending |
+| RoBERTa-large, unsupervised | 78.90 | not run |  | 0 |  | not run |
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
 | RoBERTa-base, supervised | 82.52 | 82.08 | 0.04 | 3 | -0.44 | yes |
-| RoBERTa-large, supervised | 83.76 | pending |  |  |  | pending |
+| RoBERTa-large, supervised | 83.76 | not run |  | 0 |  | not run |
+
+**Not run.** These rows are empty on purpose. The batch stays at 512 because the other sentences in a batch are the negatives in the loss, so a smaller batch would be a different experiment.
+
+- **RoBERTa-large, unsupervised:** not run, about 15 hours per run, over Kaggle's 12-hour session limit.
+- **RoBERTa-large, supervised:** not run, about 15 hours per run, over Kaggle's 12-hour session limit, and batch 512 does not fit even on two GPUs.
 
 ## Reproduction, per task
 
@@ -26,13 +31,13 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | RoBERTa-base, unsupervised | paper | 70.16 | 81.77 | 73.24 | 81.36 | 80.65 | 80.22 | 68.56 | 76.57 |
 | RoBERTa-base, unsupervised | ours | 68.64 | 81.56 | 73.13 | 81.78 | 80.88 | 80.58 | 68.99 | 76.51 |
 | RoBERTa-large, unsupervised | paper | 72.86 | 83.99 | 75.62 | 84.77 | 81.80 | 81.98 | 71.26 | 78.90 |
-| RoBERTa-large, unsupervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+| RoBERTa-large, unsupervised | ours | not run | not run | not run | not run | not run | not run | not run | not run |
 | BERT-base, supervised | paper | 75.30 | 84.67 | 80.19 | 85.40 | 80.82 | 84.25 | 80.39 | 81.57 |
 | BERT-base, supervised | ours | 75.35 | 84.71 | 80.21 | 85.54 | 80.94 | 84.17 | 80.32 | 81.61 |
 | RoBERTa-base, supervised | paper | 76.53 | 85.21 | 80.95 | 86.03 | 82.57 | 85.83 | 80.50 | 82.52 |
 | RoBERTa-base, supervised | ours | 75.53 | 85.20 | 80.35 | 85.38 | 82.34 | 85.30 | 80.47 | 82.08 |
 | RoBERTa-large, supervised | paper | 77.46 | 87.27 | 82.36 | 86.66 | 83.93 | 86.70 | 81.95 | 83.76 |
-| RoBERTa-large, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+| RoBERTa-large, supervised | ours | not run | not run | not run | not run | not run | not run | not run | not run |
 
 ## Dropout curve
 
