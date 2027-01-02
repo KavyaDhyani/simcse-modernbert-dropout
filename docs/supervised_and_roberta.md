@@ -14,7 +14,7 @@ Training the supervised BERT-base models and the RoBERTa models with the authors
 | Supervised BERT-base, seeds 42, 43, 44 | done: averages 81.64, 81.56 and 81.62, mean 81.61; reproduced |
 | Unsupervised RoBERTa-base, seeds 42, 43, 44 | done: averages 76.67, 76.22 and 76.63, mean 76.51; reproduced |
 | Supervised RoBERTa-base, seeds 42, 43, 44 | done: averages 82.11, 82.10 and 82.03, mean 82.08; reproduced |
-| RoBERTa-large, unsupervised and supervised, seed 42 | optional; go or no-go at the end of Day 8 |
+| RoBERTa-large, unsupervised and supervised | not run: about 15 hours per run, over Kaggle's 12-hour session limit, and supervised does not fit batch 512 even on two GPUs |
 
 ## The runs
 
@@ -49,8 +49,8 @@ A row counts as reproduced when our mean is within 1.0 point of the paper's aver
   DDP alone runs out of memory. One GPU with checkpointing also fits, but each step takes 1.7 times as long, and Kaggle counts a two-GPU session's hours once, so two GPUs also use less of the quota. In the result file: `per_device_batch` 256, `num_gpus` 2, `grad_checkpointing` true.
 - **The recipe is agreed and fixed.** Every later batch-512 run uses it, so the results stay comparable.
 - **Kaggle runs take the code from the attached private dataset** *SimCSE capstone code*, at commit `2d31285`, not from GitHub. Its `scripts/`, `env/` and `simcse_orig/` are the same as on `main`.
-- **RoBERTa needs a short check first.** RoBERTa-base passed a 20-step check in the original environment in both modes. RoBERTa-large must pass a 20-step check before its go or no-go.
-- **RoBERTa-large rule.** Go only if all base runs are done at the end of Day 8 and at least 15 GPU-hours are left. Otherwise no-go.
+- **RoBERTa needs a short check first.** RoBERTa-base passed a 20-step check in the original environment in both modes before its real runs. RoBERTa-large would have taken the same check before any run, and it never got that far because the decision was no-go.
+- **RoBERTa-large rule, and its answer.** Go only if all base runs are done at the end of Day 8 and at least 15 GPU-hours are left. The answer is no-go: at about 15 hours per run it is over Kaggle's 12-hour session limit, and supervised does not fit a batch of 512 even on two GPUs. The batch is not reduced to make it fit, because the other sentences in a batch are the negatives in the loss, so a smaller batch would be a different experiment. The released RoBERTa-large models stay in the report as the evaluation check.
 - **RoBERTa-base seeds.** Any seed not finished by the end of Day 8 is dropped, and the row says how many runs it has.
 
 ## Numbers
@@ -136,7 +136,14 @@ Same setup as the BERT-base runs: batch 512 as 2 x 256 with gradient checkpointi
 - Supervised: mean of the three seeds 82.08, standard deviation 0.04, paper 82.52, difference -0.44. The row is reproduced (the limit is 1.0 point).
 - A 20-step check of both modes in the original environment passed first: no memory errors, 4.60 s per step unsupervised and 6.07 s supervised.
 
-**RoBERTa-large go or no-go: not decided yet.** The rule needs all base runs done by the end of Day 8 and at least 15 GPU-hours left. All base runs are done, so what is left to check is the GPU quota at the end of Day 8.
+**RoBERTa-large: not run.** The go or no-go rule was fixed in advance, and the answer is no.
+
+- **A run does not fit a Kaggle session.** At about 15 hours per run it is over the 12-hour session limit, and a run cut off at the limit produces nothing usable.
+- **Supervised does not fit a batch of 512, even on two GPUs.** At 256 per GPU with checkpointing, one pass fits at 11.73 GB and a full training step then runs out of memory. Unsupervised fits at 11.58 GB per GPU, but the supervised row could not be run at the same settings.
+- **The batch is not reduced to make it fit.** The other sentences in a batch are the negatives in the loss, so a smaller batch is a different experiment and its scores would not be comparable with the rest of the table.
+- **What stays is the evaluation check.** The authors' released RoBERTa-large models score 78.90 unsupervised and 83.76 supervised with our evaluation, within 0.01 of the paper. That shows the scoring is sound at this size without claiming a reproduction we did not run.
+
+The two RoBERTa-large rows in `results/RESULTS.md` therefore say "not run", and `eval/aggregate.py` prints the same reasons under the table.
 
 ## Shared outputs
 
