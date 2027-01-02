@@ -26,6 +26,14 @@ PAPER = {
     ("sup", "roberta-large"): [77.46, 87.27, 82.36, 86.66, 83.93, 86.70, 81.95, 83.76],
 }
 PAPER_UNTRAINED_BERT = 56.70
+
+# Runs we decided against. A row here says "not run", never "pending", and the reason is printed under the table.
+# RoBERTa-large is over Kaggle's 12-hour session limit at about 15 hours per run, and its supervised mode does not
+# fit a batch of 512 even on two GPUs. The batch is part of the experiment, so it is not reduced to make it fit.
+NOT_RUN = {
+    ("unsup", "roberta-large"): "about 15 hours per run, over Kaggle's 12-hour session limit",
+    ("sup", "roberta-large"): "about 15 hours per run, over Kaggle's 12-hour session limit, and batch 512 does not fit even on two GPUs",
+}
 # Table 3 of the paper: unsupervised BERT-base, STS-B development set.
 PAPER_DROPOUT = {"p0.0": 71.1, "p0.01": 72.6, "p0.05": 81.1, "p0.1": 82.5, "p0.15": 81.4, "p0.2": 80.5, "p0.5": 71.0,
                  "samemask0.1": 43.6}
@@ -67,6 +75,9 @@ def reproduction(runs):
     for (mode, model), paper in PAPER.items():
         found, target = ours(runs, mode, model), paper[-1]
         name = f"{NAMES[model]}, {MODES[mode]}"
+        if not found and (mode, model) in NOT_RUN:
+            rows.append([name, f"{target:.2f}", "not run", "", 0, "", "not run"])
+            continue
         if not found:
             rows.append([name, f"{target:.2f}", "pending", "", "", "", "pending"])
             continue
@@ -80,12 +91,23 @@ def reproduction(runs):
     return table(["Model", "Paper", "Ours (mean)", "Spread", "Runs", "Difference", "Within 1.0"], rows)
 
 
+def not_run_note():
+    """The reason line under the reproduction table, built from NOT_RUN so the table and the note cannot drift."""
+    lines = [f"- **{NAMES[model]}, {MODES[mode]}:** not run, {reason}." for (mode, model), reason in NOT_RUN.items()]
+    if not lines:
+        return ""
+    return ("\n**Not run.** These rows are empty on purpose. The batch stays at 512 because the other sentences in a "
+            "batch are the negatives in the loss, so a smaller batch would be a different experiment.\n\n"
+            + "\n".join(lines) + "\n")
+
+
 def per_task(runs):
     rows = []
     for (mode, model), paper in PAPER.items():
         name, found = f"{NAMES[model]}, {MODES[mode]}", ours(runs, mode, model)
         rows.append([name, "paper"] + [f"{value:.2f}" for value in paper])
-        rows.append([name, "ours"] + ([f"{mean(found, c):.2f}" for c in COLUMNS] if found else ["pending"] * len(COLUMNS)))
+        missing = "not run" if (mode, model) in NOT_RUN else "pending"
+        rows.append([name, "ours"] + ([f"{mean(found, c):.2f}" for c in COLUMNS] if found else [missing] * len(COLUMNS)))
     return table(["Model", "Source", *HEADER], rows)
 
 
@@ -139,7 +161,7 @@ All scores are Spearman correlation x 100. "Average" is over the 7 test sets.
 Our runs with the authors' original code against the paper (Table 5). "Spread" is the standard deviation over seeds. A model counts as reproduced when the mean is within {PASS_WITHIN} point of the paper.
 
 {reproduction(runs)}
-
+{not_run_note()}
 ## Reproduction, per task
 
 {per_task(runs)}
