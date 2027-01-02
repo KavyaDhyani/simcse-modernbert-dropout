@@ -1,9 +1,10 @@
-# Milestone: where we stand on 1 January 2027
+# Milestone: where we stand on 2 January 2027
 
 **In short.** The data is checked and in use, the baselines are run, and the first results are in.
 
 - Supervised BERT-base is reproduced: 81.61 against the paper's 81.57.
 - Unsupervised RoBERTa-base is reproduced: 76.51 against the paper's 76.57.
+- Supervised RoBERTa-base is reproduced: 82.08 against the paper's 82.52.
 - Unsupervised BERT-base is **not** reproduced with the authors' original code: 74.49 against 76.25, and our limit is 1.0 point. Our version of the code for current libraries does reach the paper's score, with 76.20.
 - The dropout curve of BERT-base has the same shape as the paper's.
 - The first two ModernBERT runs show that dropout matters for that model as well.
@@ -12,7 +13,7 @@
 | --- | --- | --- |
 | Data cleaned | Done: all files checked, oddities recorded | 1 |
 | Baseline run | Done: the authors' released models and the untrained models | 2 |
-| A first result | Done: 21 models trained, 3 of the 4 main rows complete | 3 |
+| A first result | Done: 24 models trained, all 4 main rows complete | 3 |
 
 **The question.** SimCSE trains sentence embeddings by encoding the same sentence twice with different dropout noise (Gao et al., 2021). We reproduce that result. Then we test whether it still holds for ModernBERT, which was pretrained with almost no dropout (Warner et al., 2024).
 
@@ -63,7 +64,7 @@ Our unsupervised models are scored with the [CLS] vector. ModernBERT starts lowe
 | BERT-base, unsupervised | 76.25 | 74.49 | 0.61 | 3 | -1.76 | **no** |
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
 | RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
-| RoBERTa-base, supervised | 82.52 | pending | | 0 of 3 | | pending |
+| RoBERTa-base, supervised | 82.52 | 82.08 | 0.04 | 3 | -0.44 | yes |
 | RoBERTa-large (optional) | 78.90 / 83.76 | pending | | 0 | | pending |
 
 "Spread" is the standard deviation over seeds. Scores for each test set are in [`results/RESULTS.md`](../results/RESULTS.md).
@@ -111,18 +112,17 @@ The BERT-base runs use the original code, the ModernBERT runs use the port.
 
 | Work | State | Who |
 | --- | --- | --- |
-| RoBERTa-base, supervised, 3 seeds | seeds 42 and 43 running, 44 next | Navjeet |
 | ModernBERT, the other 6 dropout settings | running | Yash |
 | ModernBERT at its best rate, seeds 43 and 44 | after the sweep; the rate is chosen on dev only | Yash |
 | Port results in the tables; port seed 42 scored with the shared evaluation | next | Aadi |
 | Alignment and uniformity analysis, plots | next | Aadi |
-| RoBERTa-large | only if GPU time is left after the base models | Navjeet |
-| Unsupervised results and method sections, report assembly | next | Kavya |
+| RoBERTa-large | decided at the end of Day 8: all base runs are done, and it needs at least 15 GPU-hours left | Navjeet |
+| Introduction, method and unsupervised results sections; report assembly | started | Kavya |
 | Report and demo | after the results are frozen | all four |
 
 **The main comparison is fixed in advance:** ModernBERT at its best dropout rate against BERT-base, both trained with the port, 3 seeds each.
 
-**If GPU time runs short,** we drop RoBERTa-large first. After that we cut RoBERTa-base seeds, and the table says how many runs each row has.
+**If GPU time runs short,** we drop RoBERTa-large. All base models already have their 3 runs.
 
 ## 6. Where everything is
 
