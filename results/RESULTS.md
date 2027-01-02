@@ -14,7 +14,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | RoBERTa-base, unsupervised | 76.57 | 76.51 | 0.25 | 3 | -0.06 | yes |
 | RoBERTa-large, unsupervised | 78.90 | pending |  |  |  | pending |
 | BERT-base, supervised | 81.57 | 81.61 | 0.04 | 3 | +0.04 | yes |
-| RoBERTa-base, supervised | 82.52 | pending |  |  |  | pending |
+| RoBERTa-base, supervised | 82.52 | 82.08 | 0.04 | 3 | -0.44 | yes |
 | RoBERTa-large, supervised | 83.76 | pending |  |  |  | pending |
 
 ## Reproduction, per task
@@ -30,7 +30,7 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 | BERT-base, supervised | paper | 75.30 | 84.67 | 80.19 | 85.40 | 80.82 | 84.25 | 80.39 | 81.57 |
 | BERT-base, supervised | ours | 75.35 | 84.71 | 80.21 | 85.54 | 80.94 | 84.17 | 80.32 | 81.61 |
 | RoBERTa-base, supervised | paper | 76.53 | 85.21 | 80.95 | 86.03 | 82.57 | 85.83 | 80.50 | 82.52 |
-| RoBERTa-base, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
+| RoBERTa-base, supervised | ours | 75.53 | 85.20 | 80.35 | 85.38 | 82.34 | 85.30 | 80.47 | 82.08 |
 | RoBERTa-large, supervised | paper | 77.46 | 87.27 | 82.36 | 86.66 | 83.93 | 86.70 | 81.95 | 83.76 |
 | RoBERTa-large, supervised | ours | pending | pending | pending | pending | pending | pending | pending | pending |
 
