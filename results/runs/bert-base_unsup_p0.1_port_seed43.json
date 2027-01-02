@@ -1,0 +1,42 @@
+{
+  "run_id": "bert-base_unsup_p0.1_port_seed43",
+  "stage": 3,
+  "model": "bert-base",
+  "hf_model": "google-bert/bert-base-uncased",
+  "mode": "unsup",
+  "dropout": 0.1,
+  "same_mask": false,
+  "code": "port",
+  "git_commit": "99a5f1d8b4a7d6eff415f994c31089e1218b8e47",
+  "seed": 43,
+  "hparams": {
+    "batch_size": 64,
+    "per_device_batch": 64,
+    "num_gpus": 1,
+    "lr": 3e-05,
+    "epochs": 1,
+    "max_len": 32,
+    "temp": 0.05,
+    "pooler_type": "cls",
+    "mlp_only_train": true,
+    "fp16": true,
+    "grad_checkpointing": false
+  },
+  "stsb_dev_best": 81.38,
+  "test": {
+    "STS12": 68.31,
+    "STS13": 80.71,
+    "STS14": 74.45,
+    "STS15": 80.82,
+    "STS16": 77.92,
+    "STSBenchmark": 77.2,
+    "SICKRelatedness": 70.9,
+    "avg7": 75.76,
+    "avg6_no_stsb": 75.52
+  },
+  "eval_pooler": "cls_before_pooler",
+  "gpu": "1 x Tesla T4",
+  "train_hours": 1.039,
+  "checkpoint_location": "notebook output: runs/bert-base_unsup_p0.1_port_seed43",
+  "notes": "Trained on one GPU while another run used the second GPU of the session. Scored with eval/evaluate.py."
+}
