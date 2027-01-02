@@ -60,9 +60,9 @@ def load(folder):
     return runs
 
 
-def ours(runs, mode, model):
-    """Our original-code runs at the paper's dropout, by seed."""
-    names = [f"{model}_{mode}_p0.1_orig_seed{seed}" for seed in (42, 43, 44)]
+def ours(runs, mode, model, code="orig"):
+    """Our runs at the paper's dropout, by seed: the original code unless told otherwise."""
+    names = [f"{model}_{mode}_p0.1_{code}_seed{seed}" for seed in (42, 43, 44)]
     return [runs[name] for name in names if name in runs]
 
 
@@ -109,6 +109,28 @@ def per_task(runs):
         missing = "not run" if (mode, model) in NOT_RUN else "pending"
         rows.append([name, "ours"] + ([f"{mean(found, c):.2f}" for c in COLUMNS] if found else [missing] * len(COLUMNS)))
     return table(["Model", "Source", *HEADER], rows)
+
+
+def both_codes(runs):
+    """Unsupervised BERT-base with the original code and with the port: each seed, then each task."""
+    paper = PAPER["unsup", "bert-base"]
+    seeds, tasks = [], [["Paper", *(f"{value:.2f}" for value in paper)]]
+    for name, code in (("Original code", "orig"), ("Port", "port")):
+        found = ours(runs, "unsup", "bert-base", code)
+        by_seed = {r["seed"]: r for r in found}
+        cells = [f"{by_seed[s]['test']['avg7']:.2f}" if s in by_seed else "pending" for s in (42, 43, 44)]
+        if found:
+            average = mean(found, "avg7")
+            spread = f"{statistics.stdev(r['test']['avg7'] for r in found):.2f}" if len(found) > 1 else "1 run"
+            dev = statistics.mean(r["stsb_dev_best"] for r in found)
+            cells += [f"{average:.2f}", spread, f"{round(average - paper[-1], 2):+.2f}", f"{dev:.2f}"]
+            tasks.append([f"{name}, mean", *(f"{mean(found, c):.2f}" for c in COLUMNS)])
+        else:
+            cells += [""] * 4
+            tasks.append([f"{name}, mean", *["pending"] * len(COLUMNS)])
+        seeds.append([name, *cells])
+    return (table(["Code", "Seed 42", "Seed 43", "Seed 44", "Mean", "Spread", "Difference from paper", "STS-B dev (mean)"], seeds)
+            + "\n\nPer task:\n\n" + table(["Code", *HEADER], tasks))
 
 
 def dropout_curve(runs):
@@ -165,6 +187,12 @@ Our runs with the authors' original code against the paper (Table 5). "Spread" i
 ## Reproduction, per task
 
 {per_task(runs)}
+
+## The same model with the port
+
+Unsupervised BERT-base at dropout 0.1, trained with the original code and with the port to current libraries. The settings are the same. Scores are the average over the 7 test sets unless the column says otherwise. The reproduction table above uses the original code only. ModernBERT is trained with the port, so it is compared with the port's BERT-base.
+
+{both_codes(runs)}
 
 ## Dropout curve
 
